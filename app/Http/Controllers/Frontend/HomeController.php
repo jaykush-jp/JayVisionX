@@ -10,6 +10,7 @@ use App\Models\Testimonial;
 use App\Models\Faq;
 use App\Models\Setting;
 use App\Models\Page;
+use App\Models\TrustedBrand;
 use App\Http\Controllers\Admin\AdminTechnologyController;
 
 class HomeController extends Controller
@@ -23,9 +24,10 @@ class HomeController extends Controller
         $testimonials = Testimonial::active()->get();
         $faqs         = Faq::active()->take(8)->get();
         $technologies = AdminTechnologyController::listActive();
+        $brands       = TrustedBrand::active()->get();
 
         return view('frontend.home.index', compact(
-            'page', 'services', 'projects', 'blogs', 'testimonials', 'faqs', 'technologies'
+            'page', 'services', 'projects', 'blogs', 'testimonials', 'faqs', 'technologies', 'brands'
         ));
     }
 }

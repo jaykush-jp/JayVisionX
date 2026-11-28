@@ -38,6 +38,9 @@
         <a href="{{ route('admin.case-studies.index') }}" class="sidebar-link {{ request()->routeIs('admin.case-studies*') ? 'active' : '' }}">
             <i class="fas fa-chart-bar"></i> <span>Our Work</span>
         </a>
+        <a href="{{ route('admin.trusted-brands.index') }}" class="sidebar-link {{ request()->routeIs('admin.trusted-brands*') ? 'active' : '' }}">
+            <i class="fas fa-handshake"></i> <span>Trusted Brands</span>
+        </a>
         <a href="{{ route('admin.blogs.index') }}" class="sidebar-link {{ request()->routeIs('admin.blogs*') ? 'active' : '' }}">
             <i class="fas fa-blog"></i> <span>Blogs</span>
         </a>

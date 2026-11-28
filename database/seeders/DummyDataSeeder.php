@@ -28,6 +28,26 @@ class DummyDataSeeder extends Seeder
         $this->customers();
         $this->projects();
         $this->caseStudies();
+        $this->trustedBrands();
+    }
+
+    private function trustedBrands(): void
+    {
+        if (\App\Models\TrustedBrand::count() > 0) {
+            return;
+        }
+
+        // Text-name brands so the slider works immediately; upload real logos
+        // from Admin → Trusted Brands to replace the names with images.
+        $brands = ['Cash', 'UP Police', 'DGGI', 'Alluring Decors', 'Kairali Ayurvedic Group', 'Jay P Homestay', 'Vedanta'];
+
+        foreach ($brands as $i => $name) {
+            \App\Models\TrustedBrand::create([
+                'name'       => $name,
+                'is_active'  => true,
+                'sort_order' => $i + 1,
+            ]);
+        }
     }
 
     private function projects(): void

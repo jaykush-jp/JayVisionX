@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminPageController;
 use App\Http\Controllers\Admin\AdminCaseStudyController;
 use App\Http\Controllers\Admin\AdminTechnologyController;
+use App\Http\Controllers\Admin\AdminTrustedBrandController;
 use App\Http\Controllers\Admin\AdminTeamController;
 use App\Http\Controllers\Admin\AdminKnowledgeController;
 use App\Http\Controllers\Admin\AdminPackageController;
@@ -124,6 +125,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Case Studies (shown as "Our Work" in the panel)
         Route::resource('case-studies', AdminCaseStudyController::class)->except('show');
+
+        // Trusted Brands (home "Trusted by growing businesses" slider + Google review card)
+        Route::post('trusted-brands/settings', [AdminTrustedBrandController::class, 'settings'])->name('trusted-brands.settings');
+        Route::resource('trusted-brands', AdminTrustedBrandController::class)->except('show');
+        Route::post('trusted-brands/{id}/toggle-status', [AdminTrustedBrandController::class, 'toggleStatus'])->name('trusted-brands.toggle-status');
 
         // Technologies (home "Technologies We Use" section)
         Route::get('technologies', [AdminTechnologyController::class, 'index'])->name('technologies.index');

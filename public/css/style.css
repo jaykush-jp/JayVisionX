@@ -833,33 +833,127 @@ ul {
 
 /* ===== TRUSTED SECTION ===== */
 .trusted-section {
-  padding: 28px 0;
+  padding: 64px 0 72px;
   background: var(--light-bg);
   border-bottom: 1px solid var(--border);
 }
-.trusted-label {
+.trusted-head {
   text-align: center;
-  color: var(--text-muted);
-  font-size: 0.88rem;
-  margin-bottom: 16px;
+  max-width: 680px;
+  margin: 0 auto 34px;
 }
-.trusted-logos {
+.trusted-eyebrow {
+  display: inline-block;
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.trusted-title {
+  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+  font-weight: 800;
+  color: var(--dark);
+  line-height: 1.15;
+  margin: 0 0 14px;
+}
+.trusted-sub {
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* logo slider panel */
+.brand-slider-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(10, 22, 40, 0.07);
+  padding: 26px 10px;
+  overflow: hidden;
+  position: relative;
+}
+/* fade edges so logos slide in/out smoothly */
+.brand-slider-panel::before,
+.brand-slider-panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 70px;
+  z-index: 2;
+  pointer-events: none;
+}
+.brand-slider-panel::before { left: 0;  background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); }
+.brand-slider-panel::after  { right: 0; background: linear-gradient(270deg, #fff, rgba(255,255,255,0)); }
+.brand-swiper { overflow: visible; }
+.brand-swiper .swiper-wrapper { transition-timing-function: linear !important; align-items: center; }
+.brand-slide {
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+}
+.brand-slide a { display: flex; align-items: center; justify-content: center; }
+.brand-slide img {
+  max-height: 46px;
+  max-width: 150px;
+  width: auto;
+  object-fit: contain;
+  filter: grayscale(100%);
+  opacity: 0.62;
+  transition: filter 0.25s, opacity 0.25s;
+}
+.brand-slide:hover img { filter: grayscale(0); opacity: 1; }
+.brand-slide .brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #9aa7bd;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: color 0.25s;
+}
+.brand-slide:hover .brand-name { color: var(--primary); }
+
+/* Google review card */
+.google-review-wrap {
   display: flex;
   justify-content: center;
-  gap: 0;
-  flex-wrap: wrap;
+  margin-top: 30px;
 }
-.trusted-logo {
-  padding: 8px 28px;
-  border-right: 1px solid var(--border);
-  color: var(--silver);
-  font-weight: 600;
-  font-size: 0.9rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+.google-review-card {
+  display: inline-block;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 12px 34px rgba(10, 22, 40, 0.08);
+  padding: 18px 26px;
+  text-decoration: none;
+  min-width: 210px;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-.trusted-logo:last-child {
-  border-right: none;
+.google-review-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 44px rgba(10, 22, 40, 0.13);
+}
+.gr-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.gr-top .gr-label { font-weight: 700; color: var(--dark); font-size: 0.98rem; }
+.gr-score { display: flex; align-items: baseline; gap: 4px; }
+.gr-score strong { font-size: 1.9rem; font-weight: 800; color: var(--dark); line-height: 1; }
+.gr-score > span:first-of-type { color: var(--text-muted); font-size: 0.95rem; font-weight: 600; }
+.gr-stars { margin-left: 8px; align-self: center; white-space: nowrap; }
+.gr-stars i { color: #e2e8f0; font-size: 0.9rem; }
+.gr-stars i.on { color: #fbbc05; }
+.gr-count { color: var(--text-muted); font-size: 0.85rem; margin-top: 6px; }
+
+@media (max-width: 600px) {
+  .trusted-section { padding: 46px 0 52px; }
+  .brand-slide img { max-height: 38px; max-width: 120px; }
+  .brand-slide .brand-name { font-size: 0.95rem; }
+  .brand-slider-panel::before, .brand-slider-panel::after { width: 40px; }
 }
 
 /* ===== SERVICES GRID ===== */
@@ -3069,13 +3163,6 @@ ul {
   }
   .tech-grid {
     grid-template-columns: repeat(3, 1fr);
-  }
-  .trusted-logos {
-    gap: 0;
-  }
-  .trusted-logo {
-    padding: 8px 16px;
-    font-size: 0.78rem;
   }
   .footer-bottom-inner {
     justify-content: center;
