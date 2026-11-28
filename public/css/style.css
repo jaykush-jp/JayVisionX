@@ -889,34 +889,50 @@ ul {
 .brand-slider-panel::before { left: 0;  background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); }
 .brand-slider-panel::after  { right: 0; background: linear-gradient(270deg, #fff, rgba(255,255,255,0)); }
 .brand-swiper { overflow: visible; }
-.brand-swiper .swiper-wrapper { transition-timing-function: linear !important; align-items: center; }
+.brand-swiper .swiper-wrapper { transition-timing-function: linear !important; align-items: stretch; }
 .brand-slide {
   width: auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 60px;
+  height: auto;
 }
-.brand-slide a { display: flex; align-items: center; justify-content: center; }
-.brand-slide img {
-  max-height: 46px;
-  max-width: 150px;
+.brand-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.brand-logo {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.brand-logo img {
+  max-height: 72px;
+  max-width: 190px;
   width: auto;
   object-fit: contain;
-  filter: grayscale(100%);
-  opacity: 0.62;
-  transition: filter 0.25s, opacity 0.25s;
+  transition: transform 0.25s;
 }
-.brand-slide:hover img { filter: grayscale(0); opacity: 1; }
-.brand-slide .brand-name {
-  font-size: 1.05rem;
+.brand-cell:hover .brand-logo img { transform: scale(1.05); }
+.brand-name {
+  font-size: 1rem;
   font-weight: 700;
-  color: #9aa7bd;
+  color: var(--dark);
   letter-spacing: 0.01em;
   white-space: nowrap;
+  text-align: center;
   transition: color 0.25s;
 }
-.brand-slide:hover .brand-name { color: var(--primary); }
+.brand-cell:hover .brand-name { color: var(--primary); }
+/* text-only brands (no logo uploaded yet) — bigger name, vertically centred */
+.brand-slide.is-text { min-height: 100px; }
+.brand-slide.is-text .brand-name { font-size: 1.15rem; color: #8ea0b9; }
+.brand-slide.is-text:hover .brand-name { color: var(--primary); }
 
 /* Google review card */
 .google-review-wrap {
@@ -925,34 +941,39 @@ ul {
   margin-top: 30px;
 }
 .google-review-card {
-  display: inline-block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 12px 34px rgba(10, 22, 40, 0.08);
-  padding: 18px 26px;
+  border-radius: 18px;
+  box-shadow: 0 14px 38px rgba(10, 22, 40, 0.09);
+  padding: 22px 34px;
   text-decoration: none;
-  min-width: 210px;
+  min-width: 240px;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .google-review-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 18px 44px rgba(10, 22, 40, 0.13);
+  box-shadow: 0 20px 48px rgba(10, 22, 40, 0.14);
 }
-.gr-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.gr-top .gr-label { font-weight: 700; color: var(--dark); font-size: 0.98rem; }
-.gr-score { display: flex; align-items: baseline; gap: 4px; }
-.gr-score strong { font-size: 1.9rem; font-weight: 800; color: var(--dark); line-height: 1; }
+.gr-top { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 12px; }
+.gr-top .gr-label { font-weight: 700; color: var(--dark); font-size: 1.05rem; }
+.gr-score { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.gr-score strong { font-size: 2.1rem; font-weight: 800; color: var(--dark); line-height: 1; }
 .gr-score > span:first-of-type { color: var(--text-muted); font-size: 0.95rem; font-weight: 600; }
-.gr-stars { margin-left: 8px; align-self: center; white-space: nowrap; }
-.gr-stars i { color: #e2e8f0; font-size: 0.9rem; }
+.gr-stars { margin-left: 10px; white-space: nowrap; }
+.gr-stars i { color: #e2e8f0; font-size: 1rem; }
 .gr-stars i.on { color: #fbbc05; }
-.gr-count { color: var(--text-muted); font-size: 0.85rem; margin-top: 6px; }
+.gr-count { color: var(--text-muted); font-size: 0.86rem; margin-top: 10px; }
 
 @media (max-width: 600px) {
   .trusted-section { padding: 46px 0 52px; }
-  .brand-slide img { max-height: 38px; max-width: 120px; }
-  .brand-slide .brand-name { font-size: 0.95rem; }
+  .brand-logo { height: 56px; }
+  .brand-logo img { max-height: 56px; max-width: 140px; }
+  .brand-name { font-size: 0.92rem; }
+  .brand-slide.is-text .brand-name { font-size: 1rem; }
   .brand-slider-panel::before, .brand-slider-panel::after { width: 40px; }
 }
 
