@@ -20,7 +20,7 @@ class AdminPackageController extends Controller
 
     public function index()
     {
-        $packages = Package::with('service')->orderBy('service_id')->orderBy('sort_order')->paginate(20);
+        $packages = Package::with('service')->orderBy('service_id')->orderBy('sort_order')->paginate(15);
         return view('admin.packages.index', compact('packages'));
     }
 

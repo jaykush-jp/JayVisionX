@@ -10,7 +10,7 @@ class AdminEmailTemplateController extends Controller
 {
     public function index()
     {
-        return view('admin.email-templates.index', ['templates' => EmailTemplate::orderBy('name')->paginate(20)]);
+        return view('admin.email-templates.index', ['templates' => EmailTemplate::orderBy('name')->paginate(15)]);
     }
 
     public function create()

@@ -29,10 +29,11 @@
 
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>Visitor</th><th>Messages</th><th>Status</th><th>Handled by</th><th>Lead</th><th>Last activity</th><th>Action</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Visitor</th><th>Messages</th><th>Status</th><th>Handled by</th><th>Lead</th><th>Last activity</th><th>Action</th></tr></thead>
         <tbody>
             @forelse($sessions as $s)
             <tr>
+                <td>{{ $sessions->firstItem() + $loop->index }}</td>
                 <td>
                     <strong>{{ $s->visitor_name ?: 'Anonymous visitor' }}</strong>
                     @if($s->visitor_email)<br><small class="text-muted">{{ $s->visitor_email }}</small>@endif
@@ -46,7 +47,7 @@
                 <td><a href="{{ route('admin.inbox.show', $s->id) }}" class="btn-sm btn-view" title="Open"><i class="fas fa-eye"></i></a></td>
             </tr>
             @empty
-            <tr><td colspan="7" class="text-center">No conversations yet.</td></tr>
+            <tr><td colspan="8" class="text-center">No conversations yet.</td></tr>
             @endforelse
         </tbody>
     </table>

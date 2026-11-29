@@ -12,7 +12,7 @@ class AdminServiceController extends Controller
 {
     public function index()
     {
-        $services = Service::orderBy('sort_order')->paginate(20);
+        $services = Service::orderBy('sort_order')->paginate(15);
         return view('admin.services.index', compact('services'));
     }
 

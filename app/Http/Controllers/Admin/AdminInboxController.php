@@ -40,7 +40,7 @@ class AdminInboxController extends Controller
         }
 
         $sessions = $query->orderByDesc('last_message_at')->orderByDesc('created_at')
-            ->paginate(20)->withQueryString();
+            ->paginate(15)->withQueryString();
 
         $stats = [
             'total'     => ChatSession::count(),

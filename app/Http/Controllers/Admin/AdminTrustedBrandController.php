@@ -12,7 +12,7 @@ class AdminTrustedBrandController extends Controller
 {
     public function index()
     {
-        $brands = TrustedBrand::orderBy('sort_order')->orderByDesc('id')->get();
+        $brands = TrustedBrand::orderBy('sort_order')->orderByDesc('id')->paginate(15);
 
         $section = [
             'eyebrow'       => Setting::get('trusted_eyebrow', 'Businesses growing with JayVisionX'),
@@ -107,9 +107,13 @@ class AdminTrustedBrandController extends Controller
     {
         $request->validate([
             'name'        => 'required|string|max:120',
-            'logo'        => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:1024',
+            // Not the strict `image` rule — that rejects SVG. mimes covers the types.
+            'logo'        => 'nullable|mimes:jpg,jpeg,png,webp,svg,gif|max:3072',
             'website_url' => 'nullable|url|max:255',
             'sort_order'  => 'nullable|integer',
+        ], [
+            'logo.mimes' => 'Logo must be a JPG, PNG, WEBP, SVG or GIF file.',
+            'logo.max'   => 'Logo is too large — keep it under 3 MB.',
         ]);
 
         return [

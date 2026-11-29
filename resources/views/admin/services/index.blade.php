@@ -7,11 +7,11 @@
 </div>
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>#</th><th>Thumbnail</th><th>Title</th><th>Status</th><th>Home</th><th>Order</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Thumbnail</th><th>Title</th><th>Status</th><th>Home</th><th>Order</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($services as $s)
             <tr>
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $services->firstItem() + $loop->index }}</td>
                 <td>
                     @if($s->image)
                     <img src="{{ $s->image_url }}" alt="{{ $s->title }}" style="width:48px;height:48px;object-fit:cover;border-radius:8px;display:block">
@@ -36,7 +36,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="7" class="text-center">No services yet. <a href="{{ route('admin.services.create') }}">Add one</a></td></tr>
+            <tr><td colspan="8" class="text-center">No services yet. <a href="{{ route('admin.services.create') }}">Add one</a></td></tr>
             @endforelse
         </tbody>
     </table>

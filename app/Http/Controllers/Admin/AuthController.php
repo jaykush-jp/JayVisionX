@@ -78,18 +78,10 @@ class AuthController extends Controller
     public function changePassword(Request $request)
     {
         $request->validate([
-            'current_password' => 'required',
-            'password'         => 'required|string|min:8|confirmed|different:current_password',
+            'password' => 'required|string|min:8|confirmed',
         ], [
             'password.confirmed' => 'The new password confirmation does not match.',
-            'password.different' => 'The new password must be different from the current one.',
         ]);
-
-        $adminHash = config('auth.admin_password_hash');
-
-        if (! is_string($adminHash) || $adminHash === '' || ! Hash::check((string) $request->current_password, $adminHash)) {
-            return back()->with('error', 'Current password is incorrect.');
-        }
 
         $newHash = Hash::make($request->password);
 

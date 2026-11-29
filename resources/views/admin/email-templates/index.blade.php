@@ -7,10 +7,11 @@
 </div>
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>Name</th><th>Subject</th><th>Updated</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Name</th><th>Subject</th><th>Updated</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($templates as $t)
             <tr>
+                <td>{{ $templates->firstItem() + $loop->index }}</td>
                 <td><strong>{{ $t->name }}</strong></td>
                 <td>{{ $t->subject }}</td>
                 <td>{{ $t->updated_at->format('d M Y') }}</td>
@@ -23,7 +24,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="4" class="text-center">No templates yet. Create one to reuse in lead replies.</td></tr>
+            <tr><td colspan="5" class="text-center">No templates yet. Create one to reuse in lead replies.</td></tr>
             @endforelse
         </tbody>
     </table>

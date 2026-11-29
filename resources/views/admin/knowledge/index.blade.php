@@ -28,10 +28,11 @@
 
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Search</th><th>Updated</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Title</th><th>Category</th><th>Status</th><th>Search</th><th>Updated</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($articles as $a)
             <tr>
+                <td>{{ $articles->firstItem() + $loop->index }}</td>
                 <td><strong>{{ $a->title }}</strong></td>
                 <td>{{ $categories[$a->category] ?? $a->category }}</td>
                 <td>
@@ -59,7 +60,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="6" class="text-center">No knowledge entries yet. <a href="{{ route('admin.knowledge.create') }}">Add one</a> — only <strong>published</strong> entries are used by the chatbot.</td></tr>
+            <tr><td colspan="7" class="text-center">No knowledge entries yet. <a href="{{ route('admin.knowledge.create') }}">Add one</a> — only <strong>published</strong> entries are used by the chatbot.</td></tr>
             @endforelse
         </tbody>
     </table>

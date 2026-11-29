@@ -7,11 +7,11 @@
 </div>
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>#</th><th>Question</th><th>Category</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Question</th><th>Category</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($faqs as $f)
             <tr>
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $faqs->firstItem() + $loop->index }}</td>
                 <td style="max-width:400px"><strong>{{ $f->question }}</strong><br><small class="text-muted">{{ Str::limit($f->answer,80) }}</small></td>
                 <td>{{ $f->category ?? '-' }}</td>
                 <td><span class="badge {{ $f->is_active?'badge-yes':'badge-no' }}">{{ $f->is_active?'Active':'Inactive' }}</span></td>
@@ -22,7 +22,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="6" class="text-center">No FAQs yet.</td></tr>
+            <tr><td colspan="7" class="text-center">No FAQs yet.</td></tr>
             @endforelse
         </tbody>
     </table>

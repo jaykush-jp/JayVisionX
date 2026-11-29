@@ -7,11 +7,11 @@
 </div>
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>#</th><th>Photo</th><th>Client</th><th>Company</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Photo</th><th>Client</th><th>Company</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($testimonials as $t)
             <tr>
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $testimonials->firstItem() + $loop->index }}</td>
                 <td>
                     @if($t->photo)
                     <img src="{{ asset('storage/'.$t->photo) }}" alt="{{ $t->client_name }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover">
@@ -31,7 +31,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="7" class="text-center">No testimonials yet.</td></tr>
+            <tr><td colspan="8" class="text-center">No testimonials yet.</td></tr>
             @endforelse
         </tbody>
     </table>

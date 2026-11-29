@@ -18,7 +18,7 @@ class AdminTeamController extends Controller
     public function index()
     {
         return view('admin.team.index', [
-            'members' => TeamMember::orderBy('sort_order')->orderByDesc('id')->paginate(20),
+            'members' => TeamMember::orderBy('sort_order')->orderByDesc('id')->paginate(15),
         ]);
     }
 

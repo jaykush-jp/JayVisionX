@@ -22,7 +22,7 @@ class AdminAuditController extends Controller
             });
         }
 
-        $logs = $query->latest()->paginate(30)->withQueryString();
+        $logs = $query->latest()->paginate(15)->withQueryString();
 
         $entityTypes = AuditLog::query()->distinct()->orderBy('entity_type')->pluck('entity_type');
 

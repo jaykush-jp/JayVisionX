@@ -55,10 +55,11 @@
 
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>Name</th><th>Contact</th><th>Service</th><th>Status</th><th>Source</th><th>Follow-up</th><th>Date</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Name</th><th>Contact</th><th>Service</th><th>Status</th><th>Source</th><th>Follow-up</th><th>Date</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($leads as $c)
             <tr class="{{ !$c->is_read ? 'row-unread' : '' }}">
+                <td>{{ $leads->firstItem() + $loop->index }}</td>
                 <td><strong>{{ $c->name }}</strong>@if($c->value)<br><small class="text-muted">₹{{ number_format($c->value) }}</small>@endif</td>
                 <td>
                     <a href="mailto:{{ $c->email }}">{{ $c->email }}</a>
@@ -82,7 +83,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="8" class="text-center">No {{ $isCustomers ? 'customers' : 'leads' }} found.</td></tr>
+            <tr><td colspan="9" class="text-center">No {{ $isCustomers ? 'customers' : 'leads' }} found.</td></tr>
             @endforelse
         </tbody>
     </table>

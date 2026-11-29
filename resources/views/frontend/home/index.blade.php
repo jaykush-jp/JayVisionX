@@ -119,15 +119,43 @@
 @endphp
 @if($brands->isNotEmpty() || $tbReviewShow)
 <section class="trusted-section">
+    <span class="trusted-wave trusted-wave-top" aria-hidden="true"></span>
     <div class="container">
         <div class="trusted-head" data-aos="fade-up">
-            @if($tbEyebrow)<span class="trusted-eyebrow">{{ $tbEyebrow }}</span>@endif
-            @if($tbHeading)<h2 class="trusted-title">{{ $tbHeading }}</h2>@endif
+            @if($tbEyebrow)
+            <div class="trusted-eyebrow"><span class="te-line"></span><span>{{ $tbEyebrow }}</span><span class="te-line"></span></div>
+            @endif
+            @if($tbHeading)
+            <h2 class="trusted-title">
+                <span class="tt-text">{{ $tbHeading }}</span>
+                <svg class="tt-underline" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11C55 4 150 3 297 8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+                <svg class="tt-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 4.8L18 8l-4.4 1.2L12 14l-1.6-4.8L6 8l4.4-1.2z" fill="currentColor"/></svg>
+            </h2>
+            @endif
             @if($tbSub)<p class="trusted-sub">{{ $tbSub }}</p>@endif
         </div>
 
+        @if($tbReviewShow)
+        <div class="google-review-wrap" data-aos="zoom-in" data-aos-delay="100">
+            <svg class="laurel laurel-l" viewBox="0 0 60 120" aria-hidden="true"><g fill="none" stroke="#2f6fb0" stroke-width="2.4" stroke-linecap="round"><path d="M50 8C30 28 24 60 30 112"/><path d="M44 24c-10 1-16 7-17 16M39 40c-11 0-17 6-18 15M35 57c-11-1-18 4-19 14M33 75c-11-2-18 3-20 13M33 92c-10-3-17 1-20 11"/></g></svg>
+            <a class="google-review-pill" @if($tbReviewUrl) href="{{ $tbReviewUrl }}" target="_blank" rel="noopener" @else href="javascript:void(0)" @endif>
+                <span class="grp-brand">
+                    <svg class="gr-g" viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.69 28.18A13.22 13.22 0 0 1 11 24c0-1.45.25-2.86.69-4.18v-5.7H4.34A21.98 21.98 0 0 0 2 24c0 3.55.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg>
+                    <b>Google<span>Reviews</span></b>
+                </span>
+                <span class="grp-sep"></span>
+                <span class="grp-score"><strong>{{ rtrim(rtrim(number_format($tbRating, 1), '0'), '.') }}</strong><span>/5</span></span>
+                <span class="grp-stars">
+                    @for($i=1;$i<=5;$i++)<i class="fas fa-star {{ $i <= round($tbRating) ? 'on' : '' }}"></i>@endfor
+                </span>
+                @if($tbCount > 0)<span class="grp-count">{{ number_format($tbCount) }} reviews</span>@endif
+            </a>
+            <svg class="laurel laurel-r" viewBox="0 0 60 120" aria-hidden="true"><g fill="none" stroke="#2f6fb0" stroke-width="2.4" stroke-linecap="round"><path d="M10 8C30 28 36 60 30 112"/><path d="M16 24c10 1 16 7 17 16M21 40c11 0 17 6 18 15M25 57c11-1 18 4 19 14M27 75c11-2 18 3 20 13M27 92c10-3 17 1 20 11"/></g></svg>
+        </div>
+        @endif
+
         @if($brands->isNotEmpty())
-        <div class="brand-slider-panel" data-aos="fade-up" data-aos-delay="100">
+        <div class="brand-slider-panel" data-aos="fade-up" data-aos-delay="150">
             <div class="swiper brand-swiper">
                 <div class="swiper-wrapper">
                     @foreach($tbSlides as $brand)
@@ -147,26 +175,6 @@
                     @endforeach
                 </div>
             </div>
-        </div>
-        @endif
-
-        @if($tbReviewShow)
-        <div class="google-review-wrap" data-aos="zoom-in" data-aos-delay="150">
-            <a class="google-review-card" @if($tbReviewUrl) href="{{ $tbReviewUrl }}" target="_blank" rel="noopener" @else href="javascript:void(0)" @endif>
-                <div class="gr-top">
-                    <svg class="gr-g" viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.69 28.18A13.22 13.22 0 0 1 11 24c0-1.45.25-2.86.69-4.18v-5.7H4.34A21.98 21.98 0 0 0 2 24c0 3.55.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg>
-                    <span class="gr-label">Google</span>
-                </div>
-                <div class="gr-score">
-                    <strong>{{ rtrim(rtrim(number_format($tbRating, 1), '0'), '.') }}</strong><span>/5</span>
-                    <span class="gr-stars">
-                        @for($i=1;$i<=5;$i++)
-                            <i class="fas fa-star {{ $i <= round($tbRating) ? 'on' : '' }}"></i>
-                        @endfor
-                    </span>
-                </div>
-                @if($tbCount > 0)<div class="gr-count">{{ number_format($tbCount) }} reviews</div>@endif
-            </a>
         </div>
         @endif
     </div>

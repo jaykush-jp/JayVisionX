@@ -19,10 +19,11 @@
 
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>Name</th><th>Project</th><th>Estimate</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Name</th><th>Project</th><th>Estimate</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
         <tbody>
             @forelse($quotes as $q)
             <tr>
+                <td>{{ $quotes->firstItem() + $loop->index }}</td>
                 <td><strong>{{ $q->name ?: 'Visitor' }}</strong>@if($q->email)<br><small class="text-muted">{{ $q->email }}</small>@endif</td>
                 <td>{{ $q->projectLabel() }}</td>
                 <td>{{ $q->estimateLabel() }}</td>
@@ -31,7 +32,7 @@
                 <td><a href="{{ route('admin.quotes.show', $q->id) }}" class="btn-sm btn-view"><i class="fas fa-eye"></i></a></td>
             </tr>
             @empty
-            <tr><td colspan="6" class="text-center">No quote requests yet.</td></tr>
+            <tr><td colspan="7" class="text-center">No quote requests yet.</td></tr>
             @endforelse
         </tbody>
     </table>

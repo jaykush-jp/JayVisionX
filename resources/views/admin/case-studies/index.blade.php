@@ -7,11 +7,11 @@
 </div>
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>#</th><th>Thumbnail</th><th>Title</th><th>Client</th><th>Industry</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Thumbnail</th><th>Title</th><th>Client</th><th>Industry</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($caseStudies as $cs)
             <tr>
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $caseStudies->firstItem() + $loop->index }}</td>
                 <td><img src="{{ $cs->thumbnail_url }}" alt="{{ $cs->title }}" style="width:56px;height:40px;object-fit:cover;border-radius:4px"></td>
                 <td><strong>{{ $cs->title }}</strong></td>
                 <td>{{ $cs->client ?? '-' }}</td>
@@ -24,7 +24,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="8" class="text-center">No work added yet.</td></tr>
+            <tr><td colspan="9" class="text-center">No work added yet.</td></tr>
             @endforelse
         </tbody>
     </table>

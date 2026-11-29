@@ -8,10 +8,11 @@
 
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>Package</th><th>Service</th><th>Price</th><th>Timeline</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Package</th><th>Service</th><th>Price</th><th>Timeline</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($packages as $p)
             <tr>
+                <td>{{ $packages->firstItem() + $loop->index }}</td>
                 <td><strong>{{ $p->name }}</strong>@if($p->tier)<br><small class="text-muted">{{ ucfirst($p->tier) }}</small>@endif</td>
                 <td>{{ $p->service->title ?? '—' }}</td>
                 <td><strong>{{ $p->price_label }}</strong>@if($p->tax_note)<br><small class="text-muted">{{ $p->tax_note }}</small>@endif</td>
@@ -26,7 +27,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="6" class="text-center">No packages yet. <a href="{{ route('admin.packages.create') }}">Add one</a> — the chatbot quotes only from active packages.</td></tr>
+            <tr><td colspan="7" class="text-center">No packages yet. <a href="{{ route('admin.packages.create') }}">Add one</a> — the chatbot quotes only from active packages.</td></tr>
             @endforelse
         </tbody>
     </table>

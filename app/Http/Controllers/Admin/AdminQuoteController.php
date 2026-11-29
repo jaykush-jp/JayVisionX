@@ -18,7 +18,7 @@ class AdminQuoteController extends Controller
         }
 
         return view('admin.quotes.index', [
-            'quotes'   => $query->paginate(20)->withQueryString(),
+            'quotes'   => $query->paginate(15)->withQueryString(),
             'statuses' => QuoteRequest::STATUSES,
             'builder'  => null,
         ]);

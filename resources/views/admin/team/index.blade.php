@@ -8,11 +8,11 @@
 @if(session('success'))<div class="alert alert-success"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>@endif
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>#</th><th>Photo</th><th>Name</th><th>Designation</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Photo</th><th>Name</th><th>Designation</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($members as $m)
             <tr>
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $members->firstItem() + $loop->index }}</td>
                 <td>
                     @if($m->photo)
                     <img src="{{ $m->photo_url }}" alt="{{ $m->name }}" style="width:46px;height:46px;object-fit:cover;border-radius:50%">
@@ -30,7 +30,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="7" class="text-center">No team members yet.</td></tr>
+            <tr><td colspan="8" class="text-center">No team members yet.</td></tr>
             @endforelse
         </tbody>
     </table>

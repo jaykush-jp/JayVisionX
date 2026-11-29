@@ -9,10 +9,11 @@
 
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>Name</th><th>When</th><th>Does</th><th>Active</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Name</th><th>When</th><th>Does</th><th>Active</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($rules as $r)
             <tr>
+                <td>{{ $loop->iteration }}</td>
                 <td><strong>{{ $r->name }}</strong></td>
                 <td><span class="lead-badge lead-badge-qualified">{{ $r->triggerLabel() }}</span></td>
                 <td>{{ $r->actionLabel() }}@if($r->message)<br><small class="text-muted">{{ Str::limit($r->message, 50) }}</small>@endif</td>
@@ -31,7 +32,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="5" class="text-center">No rules yet. Create one to automate chat follow-ups.</td></tr>
+            <tr><td colspan="6" class="text-center">No rules yet. Create one to automate chat follow-ups.</td></tr>
             @endforelse
         </tbody>
     </table>

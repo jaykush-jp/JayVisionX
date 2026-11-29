@@ -51,7 +51,7 @@ class AdminContactController extends Controller
             $query->whereDate('created_at', '<=', $to);
         }
 
-        $leads = $query->latest()->paginate(20)->withQueryString();
+        $leads = $query->latest()->paginate(15)->withQueryString();
 
         $counts = Contact::selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status');
         $stats = [

@@ -39,7 +39,7 @@ class AdminKnowledgeController extends Controller
             });
         }
 
-        $articles = $query->orderBy('sort_order')->orderByDesc('updated_at')->paginate(20)->withQueryString();
+        $articles = $query->orderBy('sort_order')->orderByDesc('updated_at')->paginate(15)->withQueryString();
 
         return view('admin.knowledge.index', [
             'articles'   => $articles,

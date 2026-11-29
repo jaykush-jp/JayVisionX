@@ -21,10 +21,11 @@
 
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>When</th><th>Action</th><th>Entity</th><th>By</th><th>Details</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>When</th><th>Action</th><th>Entity</th><th>By</th><th>Details</th></tr></thead>
         <tbody>
             @forelse($logs as $log)
             <tr>
+                <td>{{ $logs->firstItem() + $loop->index }}</td>
                 <td>{{ $log->created_at->format('d M Y, H:i') }}</td>
                 <td><span class="lead-badge lead-badge-{{ \Illuminate\Support\Str::contains($log->action,'delet') ? 'lost' : (\Illuminate\Support\Str::contains($log->action,'creat') ? 'won' : 'qualified') }}">{{ $log->action }}</span></td>
                 <td>{{ ucwords(str_replace('_',' ', $log->entity_type)) }}@if($log->entity_id) <small class="text-muted">#{{ $log->entity_id }}</small>@endif</td>
@@ -32,7 +33,7 @@
                 <td><small class="text-muted">{{ $log->changes ? \Illuminate\Support\Str::limit(json_encode($log->changes), 80) : '—' }}</small></td>
             </tr>
             @empty
-            <tr><td colspan="5" class="text-center">No audit entries yet.</td></tr>
+            <tr><td colspan="6" class="text-center">No audit entries yet.</td></tr>
             @endforelse
         </tbody>
     </table>

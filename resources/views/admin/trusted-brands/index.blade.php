@@ -3,7 +3,7 @@
 @section('content')
 
 <div class="page-header-row">
-    <h2>Trusted Brands <span class="count-badge">{{ $brands->count() }}</span></h2>
+    <h2>Trusted Brands <span class="count-badge">{{ $brands->total() }}</span></h2>
     <a href="{{ route('admin.trusted-brands.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Brand</a>
 </div>
 
@@ -54,11 +54,11 @@
 {{-- ===== Brand logos ===== --}}
 <div class="admin-table-wrapper">
     <table class="admin-table">
-        <thead><tr><th>#</th><th>Logo</th><th>Name</th><th>Website</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Sr. No.</th><th>Logo</th><th>Name</th><th>Website</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
             @forelse($brands as $b)
             <tr>
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $brands->firstItem() + $loop->index }}</td>
                 <td>
                     @if($b->logo)
                     <img src="{{ asset('storage/'.$b->logo) }}" alt="{{ $b->name }}" style="width:64px;height:40px;object-fit:contain;background:#f6f9fe;border-radius:7px;padding:3px">
@@ -80,10 +80,11 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="7" class="text-center">No brands yet. Add your first client logo.</td></tr>
+            <tr><td colspan="8" class="text-center">No brands yet. Add your first client logo.</td></tr>
             @endforelse
         </tbody>
     </table>
 </div>
+{{ $brands->links('admin.partials.pagination') }}
 
 @endsection
