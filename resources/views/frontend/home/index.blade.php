@@ -107,7 +107,7 @@
 <!-- ===== TRUSTED BY SECTION ===== -->
 @php
     $tbEyebrow    = \App\Models\Setting::get('trusted_eyebrow', 'Businesses growing with JayVisionX');
-    $tbHeading    = \App\Models\Setting::get('trusted_heading', 'Trusted by growing businesses.');
+    $tbHeading    = \App\Models\Setting::get('trusted_heading', 'Trusted by Growing Businesses');
     $tbSub        = \App\Models\Setting::get('trusted_subheading', 'From neighbourhood businesses to familiar brands, JayVisionX helps teams reach customers across India, the UAE, the UK, the USA and beyond.');
     $tbReviewShow = (bool) \App\Models\Setting::get('google_review_show', '1');
     $tbRating     = (float) \App\Models\Setting::get('google_review_rating', '4.8');
@@ -116,6 +116,12 @@
     // Duplicate the list so the slider loops smoothly even with only a few logos.
     $tbSlides = collect($brands);
     while ($tbSlides->isNotEmpty() && $tbSlides->count() < 10) { $tbSlides = $tbSlides->concat($brands); }
+    // Highlight the last two words of the heading (underline + sparkle), like the design.
+    $tbHeadClean = rtrim(trim((string) $tbHeading), '.');
+    $tbWords     = preg_split('/\s+/', $tbHeadClean, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $tbHiWords   = array_splice($tbWords, max(0, count($tbWords) - 2));
+    $tbHeadLead  = implode(' ', $tbWords);
+    $tbHeadHi    = implode(' ', $tbHiWords);
 @endphp
 @if($brands->isNotEmpty() || $tbReviewShow)
 <section class="trusted-section">
@@ -126,18 +132,30 @@
             <div class="trusted-eyebrow"><span class="te-line"></span><span>{{ $tbEyebrow }}</span><span class="te-line"></span></div>
             @endif
             @if($tbHeading)
-            <h2 class="trusted-title">
-                <span class="tt-text">{{ $tbHeading }}</span>
-                <svg class="tt-underline" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11C55 4 150 3 297 8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
-                <svg class="tt-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 4.8L18 8l-4.4 1.2L12 14l-1.6-4.8L6 8l4.4-1.2z" fill="currentColor"/></svg>
-            </h2>
+            <h2 class="trusted-title">@if($tbHeadLead){{ $tbHeadLead }} @endif<span class="tt-hi">{{ $tbHeadHi }}<svg class="tt-underline" viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10C60 3 140 3 196 8" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M14 16C72 11 150 11 188 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg><svg class="tt-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l1.7 5.3a3 3 0 0 0 1.9 1.9l5.3 1.7-5.3 1.7a3 3 0 0 0-1.9 1.9L12 19.3l-1.7-5.3a3 3 0 0 0-1.9-1.9L3.1 10.4l5.3-1.7a3 3 0 0 0 1.9-1.9z" fill="currentColor"/></svg></span></h2>
             @endif
             @if($tbSub)<p class="trusted-sub">{{ $tbSub }}</p>@endif
         </div>
 
         @if($tbReviewShow)
         <div class="google-review-wrap" data-aos="zoom-in" data-aos-delay="100">
-            <svg class="laurel laurel-l" viewBox="0 0 60 120" aria-hidden="true"><g fill="none" stroke="#2f6fb0" stroke-width="2.4" stroke-linecap="round"><path d="M50 8C30 28 24 60 30 112"/><path d="M44 24c-10 1-16 7-17 16M39 40c-11 0-17 6-18 15M35 57c-11-1-18 4-19 14M33 75c-11-2-18 3-20 13M33 92c-10-3-17 1-20 11"/></g></svg>
+            <svg class="laurel laurel-l" viewBox="0 0 64 120" aria-hidden="true">
+                <g fill="#3f7fc4">
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(43 102) rotate(-60)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(43 102) rotate(26)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(34 88) rotate(-48)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(34 88) rotate(40)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(28 72) rotate(-34)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(28 72) rotate(54)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(26 56) rotate(-20)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(26 56) rotate(68)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(29 40) rotate(-6)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(29 40) rotate(82)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(35 25) rotate(10)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(35 25) rotate(98)"/>
+                </g>
+                <path d="M46 113C30 95 24 54 36 11" fill="none" stroke="#3f7fc4" stroke-width="2" stroke-linecap="round"/>
+            </svg>
             <a class="google-review-pill" @if($tbReviewUrl) href="{{ $tbReviewUrl }}" target="_blank" rel="noopener" @else href="javascript:void(0)" @endif>
                 <span class="grp-brand">
                     <svg class="gr-g" viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.69 28.18A13.22 13.22 0 0 1 11 24c0-1.45.25-2.86.69-4.18v-5.7H4.34A21.98 21.98 0 0 0 2 24c0 3.55.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg>
@@ -150,7 +168,23 @@
                 </span>
                 @if($tbCount > 0)<span class="grp-count">{{ number_format($tbCount) }} reviews</span>@endif
             </a>
-            <svg class="laurel laurel-r" viewBox="0 0 60 120" aria-hidden="true"><g fill="none" stroke="#2f6fb0" stroke-width="2.4" stroke-linecap="round"><path d="M10 8C30 28 36 60 30 112"/><path d="M16 24c10 1 16 7 17 16M21 40c11 0 17 6 18 15M25 57c11-1 18 4 19 14M27 75c11-2 18 3 20 13M27 92c10-3 17 1 20 11"/></g></svg>
+            <svg class="laurel laurel-r" viewBox="0 0 64 120" aria-hidden="true">
+                <g fill="#3f7fc4">
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(43 102) rotate(-60)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(43 102) rotate(26)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(34 88) rotate(-48)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(34 88) rotate(40)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(28 72) rotate(-34)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(28 72) rotate(54)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(26 56) rotate(-20)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(26 56) rotate(68)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(29 40) rotate(-6)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(29 40) rotate(82)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(35 25) rotate(10)"/>
+                    <path d="M0 0C5 -4 5 -13 0 -17C-5 -13 -5 -4 0 0Z" transform="translate(35 25) rotate(98)"/>
+                </g>
+                <path d="M46 113C30 95 24 54 36 11" fill="none" stroke="#3f7fc4" stroke-width="2" stroke-linecap="round"/>
+            </svg>
         </div>
         @endif
 
@@ -161,10 +195,9 @@
                     @foreach($tbSlides as $brand)
                     <div class="swiper-slide brand-slide {{ $brand->logo ? '' : 'is-text' }}">
                         @php
-                            $inner = ($brand->logo
+                            $inner = $brand->logo
                                 ? '<span class="brand-logo"><img src="'.e(asset('storage/'.$brand->logo)).'" alt="'.e($brand->name).'" loading="lazy"></span>'
-                                : '')
-                                . '<span class="brand-name">'.e($brand->name).'</span>';
+                                : '<span class="brand-name">'.e($brand->name).'</span>';
                         @endphp
                         @if($brand->website_url)
                             <a class="brand-cell" href="{{ $brand->website_url }}" target="_blank" rel="noopener" title="{{ $brand->name }}">{!! $inner !!}</a>
