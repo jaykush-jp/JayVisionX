@@ -27,7 +27,6 @@ class DummyDataSeeder extends Seeder
         $this->team();
         $this->customers();
         $this->projects();
-        $this->caseStudies();
         $this->trustedBrands();
     }
 

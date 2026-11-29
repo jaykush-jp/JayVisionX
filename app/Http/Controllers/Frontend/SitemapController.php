@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
-use App\Models\CaseStudy;
 use App\Models\Project;
 use App\Models\Service;
 
@@ -20,7 +19,6 @@ class SitemapController extends Controller
             ['route' => 'about',    'freq' => 'monthly', 'priority' => '0.8'],
             ['route' => 'services', 'freq' => 'weekly',  'priority' => '0.9'],
             ['route' => 'projects', 'freq' => 'weekly',  'priority' => '0.8'],
-            ['route' => 'our-work', 'freq' => 'weekly',  'priority' => '0.8'],
             ['route' => 'blog',     'freq' => 'daily',   'priority' => '0.8'],
             ['route' => 'contact',  'freq' => 'monthly', 'priority' => '0.7'],
             ['route' => 'privacy',  'freq' => 'yearly',  'priority' => '0.3'],
@@ -41,9 +39,6 @@ class SitemapController extends Controller
         }
         foreach (Project::active()->get() as $p) {
             $urls[] = $this->entry(route('projects.show', $p->slug), $p->updated_at, 'monthly', '0.6');
-        }
-        foreach (CaseStudy::active()->get() as $c) {
-            $urls[] = $this->entry(route('our-work.show', $c->slug), $c->updated_at, 'monthly', '0.6');
         }
         foreach (Blog::active()->get() as $b) {
             $urls[] = $this->entry(route('blog.show', $b->slug), $b->updated_at, 'weekly', '0.6');

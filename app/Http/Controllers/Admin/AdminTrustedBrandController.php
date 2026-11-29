@@ -109,15 +109,18 @@ class AdminTrustedBrandController extends Controller
             'name'        => 'required|string|max:120',
             // Not the strict `image` rule — that rejects SVG. mimes covers the types.
             'logo'        => 'nullable|mimes:jpg,jpeg,png,webp,svg,gif|max:3072',
+            'image_url'   => 'nullable|url|max:500',
             'website_url' => 'nullable|url|max:255',
             'sort_order'  => 'nullable|integer',
         ], [
             'logo.mimes' => 'Logo must be a JPG, PNG, WEBP, SVG or GIF file.',
             'logo.max'   => 'Logo is too large — keep it under 3 MB.',
+            'image_url.url' => 'Image URL must be a valid link (https://...).',
         ]);
 
         return [
             'name'        => $request->input('name'),
+            'image_url'   => trim((string) $request->input('image_url')) ?: null,
             'website_url' => $request->input('website_url'),
             'sort_order'  => (int) $request->input('sort_order', 0),
             'is_active'   => $request->boolean('is_active'),

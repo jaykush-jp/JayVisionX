@@ -193,10 +193,11 @@
             <div class="swiper brand-swiper">
                 <div class="swiper-wrapper">
                     @foreach($tbSlides as $brand)
-                    <div class="swiper-slide brand-slide {{ $brand->logo ? '' : 'is-text' }}">
+                    @php $brandLogo = $brand->logo_url; @endphp
+                    <div class="swiper-slide brand-slide {{ $brandLogo ? '' : 'is-text' }}">
                         @php
-                            $inner = $brand->logo
-                                ? '<span class="brand-logo"><img src="'.e(asset('storage/'.$brand->logo)).'" alt="'.e($brand->name).'" loading="lazy"></span>'
+                            $inner = $brandLogo
+                                ? '<span class="brand-logo"><img src="'.e($brandLogo).'" alt="'.e($brand->name).'" loading="lazy"></span><span class="brand-name">'.e($brand->name).'</span>'
                                 : '<span class="brand-name">'.e($brand->name).'</span>';
                         @endphp
                         @if($brand->website_url)

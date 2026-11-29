@@ -60,8 +60,8 @@
             <tr>
                 <td>{{ $brands->firstItem() + $loop->index }}</td>
                 <td>
-                    @if($b->logo)
-                    <img src="{{ asset('storage/'.$b->logo) }}" alt="{{ $b->name }}" style="width:64px;height:40px;object-fit:contain;background:#f6f9fe;border-radius:7px;padding:3px">
+                    @if($b->logo_url)
+                    <img src="{{ $b->logo_url }}" alt="{{ $b->name }}" style="width:64px;height:40px;object-fit:contain;background:#f6f9fe;border-radius:7px;padding:3px">
                     @else
                     <span class="badge badge-no">Text only</span>
                     @endif

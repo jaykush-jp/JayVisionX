@@ -7,7 +7,6 @@ use App\Http\Controllers\Frontend\ServiceController;
 use App\Http\Controllers\Frontend\ProjectController;
 use App\Http\Controllers\Frontend\BlogController;
 use App\Http\Controllers\Frontend\ContactController;
-use App\Http\Controllers\Frontend\CaseStudyController;
 use App\Http\Controllers\Frontend\ChatbotController;
 use App\Http\Controllers\Frontend\LandingController;
 use App\Http\Controllers\Frontend\LegalController;
@@ -23,7 +22,6 @@ use App\Http\Controllers\Admin\AdminFaqController;
 use App\Http\Controllers\Admin\AdminContactController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminPageController;
-use App\Http\Controllers\Admin\AdminCaseStudyController;
 use App\Http\Controllers\Admin\AdminTechnologyController;
 use App\Http\Controllers\Admin\AdminTrustedBrandController;
 use App\Http\Controllers\Admin\AdminTeamController;
@@ -54,8 +52,6 @@ Route::get('/services', [ServiceController::class, 'index'])->name('services');
 Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
 Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projects.show');
-Route::get('/our-work', [CaseStudyController::class, 'index'])->name('our-work');
-Route::get('/our-work/{slug}', [CaseStudyController::class, 'show'])->name('our-work.show');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/landing', [LandingController::class, 'index'])->name('landing');
@@ -122,9 +118,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Projects
         Route::resource('projects', AdminProjectController::class)->except('show');
         Route::post('projects/{id}/toggle-status', [AdminProjectController::class, 'toggleStatus'])->name('projects.toggle-status');
-
-        // Case Studies (shown as "Our Work" in the panel)
-        Route::resource('case-studies', AdminCaseStudyController::class)->except('show');
 
         // Trusted Brands (home "Trusted by growing businesses" slider + Google review card)
         Route::post('trusted-brands/settings', [AdminTrustedBrandController::class, 'settings'])->name('trusted-brands.settings');

@@ -233,9 +233,6 @@
                     <li class="nav-item {{ request()->routeIs('projects*') ? 'active' : '' }}">
                         <a href="{{ route('projects') }}" class="nav-link">Projects</a>
                     </li>
-                    <li class="nav-item {{ request()->routeIs('our-work*') ? 'active' : '' }}">
-                        <a href="{{ route('our-work') }}" class="nav-link">Our Work</a>
-                    </li>
                     <li class="nav-item {{ request()->routeIs('blog*') ? 'active' : '' }}">
                         <a href="{{ route('blog') }}" class="nav-link">Blog</a>
                     </li>
@@ -333,8 +330,6 @@
                             <li><a href="{{ route('services') }}"><i class="fas fa-chevron-right"></i> Services</a>
                             </li>
                             <li><a href="{{ route('projects') }}"><i class="fas fa-chevron-right"></i> Projects</a>
-                            </li>
-                            <li><a href="{{ route('our-work') }}"><i class="fas fa-chevron-right"></i> Our Work</a>
                             </li>
                             <li><a href="{{ route('blog') }}"><i class="fas fa-chevron-right"></i> Blog</a></li>
                             <li><a href="{{ route('contact') }}"><i class="fas fa-chevron-right"></i> Contact Us</a>

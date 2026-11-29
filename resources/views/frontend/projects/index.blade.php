@@ -25,7 +25,6 @@
             <h2 class="section-title">What we've built</h2>
             <p>
                 Yeh hamare delivered projects hain — websites, mobile apps, web apps aur designs.
-                Inke peeche ke <strong>results aur numbers</strong> dekhne ke liye? <a href="{{ route('our-work') }}">Case Studies &rarr;</a>
             </p>
         </div>
         @if($categories->count())
