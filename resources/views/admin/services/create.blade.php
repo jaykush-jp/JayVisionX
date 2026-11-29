@@ -61,9 +61,8 @@
         </div>
 
         <div class="form-group">
-            <label>Features / Benefits (one per line)</label>
-            <textarea name="features_raw" class="form-control" rows="6" id="featuresRaw" placeholder="Enter one feature per line">{{ isset($service) && $service->features ? implode("\n", $service->features) : old('features_raw','') }}</textarea>
-            <input type="hidden" name="features_input" id="featuresInput">
+            <label>Features / Benefits <small class="form-hint">— ek line me ek feature. Ye service detail page par aur services card par dikhenge.</small></label>
+            <textarea name="features_raw" class="form-control" rows="6" placeholder="Google top ranking&#10;Dedicated account manager&#10;Monthly performance report">{{ isset($service) && $service->features ? implode("\n", $service->features) : old('features_raw','') }}</textarea>
         </div>
 
         <h3 class="form-section-title"><i class="fas fa-rupee-sign"></i> Pricing &amp; Details</h3>
@@ -155,13 +154,4 @@
         </div>
     </form>
 </div>
-@endsection
-@section('scripts')
-<script>
-document.querySelector('form').addEventListener('submit', function() {
-    const raw = document.getElementById('featuresRaw').value;
-    const features = raw.split('\n').map(f => f.trim()).filter(f => f.length > 0);
-    document.getElementById('featuresInput').value = JSON.stringify(features);
-});
-</script>
 @endsection

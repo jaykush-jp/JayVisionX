@@ -33,9 +33,9 @@ class AdminServiceController extends Controller
             'price_type'        => 'nullable|in:starting_from,fixed,hourly,monthly,custom',
         ]);
 
-        $data          = $request->except(['image', 'banner_image', 'gallery', 'remove_gallery', '_token', 'features_input', 'deliverables_raw', 'tech_stack_raw']);
+        $data          = $request->except(['image', 'banner_image', 'gallery', 'remove_gallery', '_token', 'features_raw', 'features_input', 'deliverables_raw', 'tech_stack_raw']);
         $data['slug']  = Str::slug($request->title);
-        $data['features'] = $request->features_input ? json_decode($request->features_input, true) : null;
+        $data['features']     = $this->linesToArray($request->features_raw);
         $data['deliverables'] = $this->linesToArray($request->deliverables_raw);
         $data['tech_stack']   = $this->linesToArray($request->tech_stack_raw);
 
@@ -63,9 +63,9 @@ class AdminServiceController extends Controller
             'price_type'     => 'nullable|in:starting_from,fixed,hourly,monthly,custom',
         ]);
 
-        $data = $request->except(['image', 'banner_image', 'gallery', 'remove_gallery', '_token', '_method', 'features_input', 'deliverables_raw', 'tech_stack_raw']);
+        $data = $request->except(['image', 'banner_image', 'gallery', 'remove_gallery', '_token', '_method', 'features_raw', 'features_input', 'deliverables_raw', 'tech_stack_raw']);
         $data['slug'] = Str::slug($request->title);
-        $data['features'] = $request->features_input ? json_decode($request->features_input, true) : null;
+        $data['features']     = $this->linesToArray($request->features_raw);
         $data['deliverables'] = $this->linesToArray($request->deliverables_raw);
         $data['tech_stack']   = $this->linesToArray($request->tech_stack_raw);
 
