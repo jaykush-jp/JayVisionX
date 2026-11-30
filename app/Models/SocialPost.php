@@ -7,9 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 class SocialPost extends Model
 {
     protected $fillable = [
-        'body', 'image', 'hashtags', 'location', 'platforms', 'scheduled_at', 'status',
+        'body', 'image', 'post_type', 'video', 'hashtags', 'location', 'platforms', 'scheduled_at', 'status',
         'external_ids', 'error', 'created_by',
     ];
+
+    /** True when this post should be published as a Reel (Facebook/Instagram). */
+    public function getIsReelAttribute(): bool
+    {
+        return ($this->post_type ?? 'post') === 'reel';
+    }
 
     /** Full caption sent to channels: styled body + hashtags (one line gap removed). */
     public function getCaptionAttribute(): string

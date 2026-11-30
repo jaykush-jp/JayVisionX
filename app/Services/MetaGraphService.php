@@ -214,4 +214,136 @@ class MetaGraphService
             return null;
         }
     }
+
+    /**
+     * Publish a Reel to the linked Instagram Business account. Needs a public
+     * video URL. Video processing is async, so the media container is polled
+     * until it reports FINISHED before publishing.
+     */
+    public function createInstagramReel(string $caption, ?string $videoUrl = null): ?string
+    {
+        if (! $this->isConnected() || ! $videoUrl) {
+            return null;
+        }
+
+        $igId  = $this->token->meta['ig_user_id'] ?? null;
+        $token = $this->token->meta['page_access_token'] ?? $this->token->access_token;
+        if (! $igId) {
+            return null;
+        }
+
+        @set_time_limit(180); // reel upload + processing can take a while
+
+        try {
+            $container = Http::post("{$this->graph}/{$igId}/media", [
+                'media_type'   => 'REELS',
+                'video_url'    => $videoUrl,
+                'caption'      => $caption,
+                'share_to_feed' => 'true',
+                'access_token' => $token,
+            ]);
+            $creationId = $container->json('id');
+            if (! $creationId) {
+                Log::warning('Meta IG reel container failed: ' . $container->body());
+                return null;
+            }
+
+            if (! $this->waitForContainer($creationId, $token)) {
+                return null; // still processing or errored — caller reports a retry message
+            }
+
+            $publish = Http::post("{$this->graph}/{$igId}/media_publish", [
+                'creation_id'  => $creationId,
+                'access_token' => $token,
+            ]);
+
+            return $publish->successful() ? ($publish->json('id') ?? 'ok') : null;
+        } catch (\Throwable $e) {
+            Log::warning('Meta createInstagramReel failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /** Poll an IG media container until it is FINISHED (true) or fails/times out (false). */
+    private function waitForContainer(string $creationId, string $token, int $attempts = 20, int $sleep = 3): bool
+    {
+        for ($i = 0; $i < $attempts; $i++) {
+            sleep($sleep);
+            try {
+                $res  = Http::get("{$this->graph}/{$creationId}", [
+                    'fields'       => 'status_code',
+                    'access_token' => $token,
+                ]);
+                $code = $res->json('status_code');
+                if ($code === 'FINISHED') {
+                    return true;
+                }
+                if ($code === 'ERROR' || $code === 'EXPIRED') {
+                    Log::warning("Meta IG container {$creationId} status: {$code}");
+                    return false;
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Meta waitForContainer error: ' . $e->getMessage());
+            }
+        }
+
+        return false; // timed out while still IN_PROGRESS
+    }
+
+    /**
+     * Publish a Reel to the connected Facebook Page using the resumable
+     * video_reels upload (hosted-file variant). Returns the reel's video id.
+     */
+    public function createFacebookReel(string $caption, ?string $videoUrl = null): ?string
+    {
+        if (! $this->isConnected() || ! $videoUrl) {
+            return null;
+        }
+
+        $pageId    = $this->token->meta['page_id'] ?? null;
+        $pageToken = $this->token->meta['page_access_token'] ?? $this->token->access_token;
+        if (! $pageId) {
+            return null;
+        }
+
+        @set_time_limit(180);
+
+        try {
+            // 1) Start an upload session.
+            $start = Http::asForm()->post("{$this->graph}/{$pageId}/video_reels", [
+                'upload_phase' => 'start',
+                'access_token' => $pageToken,
+            ]);
+            $videoId   = $start->json('video_id');
+            $uploadUrl = $start->json('upload_url');
+            if (! $videoId || ! $uploadUrl) {
+                Log::warning('Meta FB reel start failed: ' . $start->body());
+                return null;
+            }
+
+            // 2) Upload the video from its public URL.
+            $upload = Http::withHeaders([
+                'Authorization' => 'OAuth ' . $pageToken,
+                'file_url'      => $videoUrl,
+            ])->post($uploadUrl);
+            if (! $upload->successful()) {
+                Log::warning('Meta FB reel upload failed: ' . $upload->body());
+                return null;
+            }
+
+            // 3) Finish & publish.
+            $finish = Http::asForm()->post("{$this->graph}/{$pageId}/video_reels", [
+                'video_id'     => $videoId,
+                'upload_phase' => 'finish',
+                'video_state'  => 'PUBLISHED',
+                'description'  => $caption,
+                'access_token' => $pageToken,
+            ]);
+
+            return $finish->successful() ? $videoId : null;
+        } catch (\Throwable $e) {
+            Log::warning('Meta createFacebookReel failed: ' . $e->getMessage());
+            return null;
+        }
+    }
 }

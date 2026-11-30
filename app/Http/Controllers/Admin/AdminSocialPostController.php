@@ -34,13 +34,30 @@ class AdminSocialPostController extends Controller
             'location'     => 'nullable|string|max:120',
             'platforms'    => 'required|array|min:1',
             'platforms.*'  => 'in:google,facebook,instagram,linkedin',
+            'post_type'    => 'nullable|in:post,reel',
             'image'        => 'nullable|image|mimes:png,jpg,jpeg,webp|max:4096',
+            'video'        => 'nullable|file|mimes:mp4,mov,m4v|max:204800', // 200 MB
             'scheduled_at' => 'nullable|date',
             'action'       => 'required|in:draft,publish,schedule',
+        ], [
+            'video.mimes' => 'Reel video must be an MP4 or MOV file.',
+            'video.max'   => 'Reel video must be 200 MB or smaller.',
         ]);
 
+        $postType = ($data['post_type'] ?? 'post') === 'reel' ? 'reel' : 'post';
+
+        // A Reel needs a video (Facebook/Instagram publish it as video, not image).
+        if ($postType === 'reel' && ! $request->hasFile('video')) {
+            return back()->withInput()->withErrors([
+                'video' => 'Please upload a video for the Reel (MP4 or MOV).',
+            ]);
+        }
+
         $imagePath = null;
-        if ($request->hasFile('image')) {
+        $videoPath = null;
+        if ($postType === 'reel') {
+            $videoPath = $request->file('video')->store('social', 'public');
+        } elseif ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('social', 'public');
         }
 
@@ -54,7 +71,9 @@ class AdminSocialPostController extends Controller
             'body'         => $data['body'],
             'hashtags'     => $this->normaliseHashtags($data['hashtags'] ?? null),
             'location'     => $data['location'] ?? null,
+            'post_type'    => $postType,
             'image'        => $imagePath,
+            'video'        => $videoPath,
             'platforms'    => $data['platforms'],
             'scheduled_at' => $data['action'] === 'schedule' ? $data['scheduled_at'] : null,
             'status'       => $status === 'published' ? 'draft' : $status, // flipped to published only if a channel accepts it
@@ -107,6 +126,9 @@ class AdminSocialPostController extends Controller
 
         if ($post->image) {
             Storage::disk('public')->delete($post->image);
+        }
+        if ($post->video) {
+            Storage::disk('public')->delete($post->video);
         }
         $post->delete();
 

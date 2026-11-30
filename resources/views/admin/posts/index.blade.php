@@ -46,6 +46,27 @@
 .sp-thumb img { max-height:120px; border-radius:10px; border:1px solid #e6ecf5; }
 .sp-thumb.show { display:block; }
 
+/* post-type (Post / Reel) segmented control */
+.sp-types { display:flex; gap:8px; }
+.sp-type { flex:1; position:relative; }
+.sp-type input { position:absolute; opacity:0; inset:0; cursor:pointer; }
+.sp-type-box { display:flex; align-items:center; gap:10px; border:1.5px solid #e1e8f3; border-radius:12px; padding:11px 13px; transition:.15s; background:#fff; cursor:pointer; }
+.sp-type-box i { width:32px; height:32px; border-radius:9px; background:#eef3fa; color:#64748b; display:flex; align-items:center; justify-content:center; font-size:.95rem; flex-shrink:0; }
+.sp-type-box b { font-size:.86rem; color:#223; display:block; }
+.sp-type-box small { font-size:.7rem; color:#8496ad; }
+.sp-type input:checked + .sp-type-box { border-color:var(--primary,#0a7ce0); box-shadow:0 0 0 3px rgba(10,124,224,.1); background:#f5faff; }
+.sp-type input:checked + .sp-type-box i { background:linear-gradient(135deg,var(--primary,#0a7ce0),var(--accent,#15c6ff)); color:#fff; }
+.sp-reel-note { font-size:.74rem; color:#8496ad; margin-top:8px; }
+.sp-reel-note i { color:var(--primary,#0a7ce0); }
+
+/* reel badge + portrait media in the live preview */
+.sp-pv-reeltag { position:absolute; top:10px; right:10px; z-index:3; background:rgba(0,0,0,.55); color:#fff; font-size:.7rem; font-weight:700; padding:4px 9px; border-radius:20px; display:none; align-items:center; gap:5px; }
+.sp-phone--reel .sp-pv-reeltag { display:inline-flex; }
+.sp-phone--reel .sp-pv-media { aspect-ratio:9/16; background-color:#0a1628; }
+.sp-pv-media video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; background:#000; }
+.sp-phone--reel.has-video .sp-pv-media video { display:block; }
+.sp-phone--reel.has-video .sp-pv-ph { display:none; }
+
 /* platform picker */
 .sp-platforms { display:flex; flex-wrap:wrap; gap:10px; }
 .sp-plat { flex:1; min-width:120px; display:flex; align-items:center; gap:10px; border:1.5px solid #e1e8f3; border-radius:12px; padding:11px 13px; cursor:pointer; transition:.15s; background:#fff; }
@@ -190,6 +211,23 @@
         </div>
 
         <div class="sp-field">
+            <label>Post type</label>
+            <div class="sp-types">
+                <label class="sp-type">
+                    <input type="radio" name="post_type" value="post" {{ old('post_type', 'post') === 'reel' ? '' : 'checked' }}>
+                    <span class="sp-type-box"><i class="fas fa-image"></i><span><b>Post</b><small>Image on feed</small></span></span>
+                </label>
+                <label class="sp-type">
+                    <input type="radio" name="post_type" value="reel" {{ old('post_type') === 'reel' ? 'checked' : '' }}>
+                    <span class="sp-type-box"><i class="fas fa-film"></i><span><b>Reel</b><small>Video · FB &amp; IG</small></span></span>
+                </label>
+            </div>
+            <p class="sp-reel-note" id="spReelNote" style="display:none">
+                <i class="fas fa-circle-info"></i> Reel sirf <b>Facebook &amp; Instagram</b> par jaayega. Trending/licensed music API se attach nahi hota — woh baad me app me laga sakte ho.
+            </p>
+        </div>
+
+        <div class="sp-field" id="spImageField">
             <label>Image</label>
             <div class="sp-drop">
                 <i class="fas fa-cloud-upload-alt"></i>
@@ -197,6 +235,16 @@
                 <input type="file" id="spImage" name="image" accept="image/*">
             </div>
             <div class="sp-thumb" id="spThumb"><img id="spThumbImg" alt="preview"></div>
+        </div>
+
+        <div class="sp-field" id="spVideoField" style="display:none">
+            <label>Reel video</label>
+            <div class="sp-drop">
+                <i class="fas fa-film"></i>
+                <p>Click to upload a video <small>(MP4/MOV, 9:16, 3–90s, up to 200 MB)</small></p>
+                <input type="file" id="spVideo" name="video" accept="video/mp4,video/quicktime">
+            </div>
+            <div class="sp-thumb" id="spVideoThumb"><video id="spVideoThumbEl" controls muted playsinline></video></div>
         </div>
 
         <div class="sp-field">
@@ -249,6 +297,8 @@
             <div class="sp-fb-text sp-fb-only sp-li-only" id="spPvFbText"></div>
 
             <div class="sp-pv-media" id="spPvMedia">
+                <span class="sp-pv-reeltag"><i class="fas fa-film"></i> Reel</span>
+                <video id="spPvVideo" muted loop playsinline></video>
                 <div class="sp-pv-ph"><i class="fas fa-image"></i><p>Image preview</p></div>
             </div>
 
@@ -276,11 +326,12 @@
         @forelse($posts as $p)
         <div class="sp-post">
             <div class="sp-post-img" @if($p->image) style="background-image:url('{{ asset('storage/'.$p->image) }}')" @endif>
-                @unless($p->image)<i class="fas fa-align-left"></i>@endunless
+                @if($p->is_reel)<i class="fas fa-film"></i>@elseif(!$p->image)<i class="fas fa-align-left"></i>@endif
             </div>
             <div class="sp-post-body">
                 <div class="sp-post-plats">
                     @foreach($p->platforms ?? [] as $pl)<i class="p-{{ $pl }} fab fa-{{ $pl === 'google' ? 'google' : $pl }}"></i>@endforeach
+                    @if($p->is_reel)<span style="font-size:.6rem;font-weight:700;color:#0a7ce0;background:#e7f2ff;padding:2px 7px;border-radius:20px;margin-left:auto"><i class="fas fa-film"></i> Reel</span>@endif
                 </div>
                 <p>{{ Str::limit($p->body, 70) }}</p>
                 @if($p->location)<p style="font-size:.7rem;color:#8496ad"><i class="fas fa-map-marker-alt"></i> {{ Str::limit($p->location, 24) }}</p>@endif
@@ -312,8 +363,19 @@
         tags = document.getElementById('spHashtags'),
         loc  = document.getElementById('spLocation'),
         img  = document.getElementById('spImage'),
+        video = document.getElementById('spVideo'),
         phone = document.getElementById('spPhone'),
-        media = document.getElementById('spPvMedia');
+        media = document.getElementById('spPvMedia'),
+        pvVideo = document.getElementById('spPvVideo');
+
+    // ---- media / post-type state (keeps the live preview in sync) ----
+    var currentPv = 'instagram', postType = 'post', hasImg = false, hasVideo = false;
+
+    function syncPhone() {
+        phone.className = 'sp-phone sp-phone--' + currentPv + (postType === 'reel' ? ' sp-phone--reel' : '');
+        if (postType === 'post' && hasImg) phone.classList.add('has-img');
+        if (postType === 'reel' && hasVideo) phone.classList.add('has-video');
+    }
 
     function render() {
         var raw  = body.value;
@@ -352,11 +414,41 @@
             var r = new FileReader();
             r.onload = function (e) {
                 media.style.backgroundImage = 'url(' + e.target.result + ')';
-                phone.classList.add('has-img');
+                hasImg = true; syncPhone();
                 timg.src = e.target.result; thumb.classList.add('show');
             };
             r.readAsDataURL(f);
-        } else { media.style.backgroundImage = ''; phone.classList.remove('has-img'); thumb.classList.remove('show'); }
+        } else { media.style.backgroundImage = ''; hasImg = false; syncPhone(); thumb.classList.remove('show'); }
+    });
+
+    // video (reel) preview
+    if (video) video.addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        var thumb = document.getElementById('spVideoThumb'), vel = document.getElementById('spVideoThumbEl');
+        if (f) {
+            var url = URL.createObjectURL(f);
+            if (pvVideo) { pvVideo.src = url; pvVideo.play().catch(function () {}); }
+            vel.src = url; thumb.classList.add('show');
+            hasVideo = true; syncPhone();
+        } else {
+            if (pvVideo) pvVideo.removeAttribute('src');
+            thumb.classList.remove('show'); hasVideo = false; syncPhone();
+        }
+    });
+
+    // post type (Post / Reel)
+    var reelNote = document.getElementById('spReelNote'),
+        imageField = document.getElementById('spImageField'),
+        videoField = document.getElementById('spVideoField');
+    document.querySelectorAll('input[name="post_type"]').forEach(function (r) {
+        r.addEventListener('change', function () {
+            postType = this.value;
+            var reel = postType === 'reel';
+            imageField.style.display = reel ? 'none' : '';
+            videoField.style.display = reel ? '' : 'none';
+            reelNote.style.display = reel ? '' : 'none';
+            syncPhone();
+        });
     });
 
     // platform checkbox highlight
@@ -369,8 +461,8 @@
         tab.addEventListener('click', function () {
             document.querySelectorAll('.sp-pv-tab').forEach(function (t) { t.classList.remove('active'); });
             this.classList.add('active');
-            phone.className = 'sp-phone sp-phone--' + this.dataset.pv;
-            if (media.style.backgroundImage) phone.classList.add('has-img');
+            currentPv = this.dataset.pv;
+            syncPhone();
         });
     });
 
@@ -497,6 +589,10 @@
     document.querySelectorAll('.sp-tb').forEach(function (b) {
         b.addEventListener('click', function () { applyStyle(b.dataset.style); });
     });
+
+    // init post-type UI from the checked radio (handles old() after a validation error)
+    var checkedType = document.querySelector('input[name="post_type"]:checked');
+    if (checkedType) checkedType.dispatchEvent(new Event('change'));
 
     render();
 })();
