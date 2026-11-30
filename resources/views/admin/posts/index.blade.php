@@ -139,7 +139,10 @@
 .sp-history { margin-top:22px; }
 .sp-posts { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:14px; }
 .sp-post { border:1px solid #e6ecf5; border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
-.sp-post-img { aspect-ratio:1/1; background:#eef2f8 center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:#aeb9ca; }
+.sp-post-img { position:relative; overflow:hidden; aspect-ratio:1/1; background:#eef2f8 center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:#aeb9ca; }
+.sp-post-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#0a1628; }
+.sp-post-play { position:absolute; inset:0; margin:auto; width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,.5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.8rem; pointer-events:none; }
+.sp-post-reel-chip { position:absolute; top:7px; left:7px; z-index:2; background:rgba(0,0,0,.6); color:#fff; font-size:.6rem; font-weight:700; padding:2px 7px; border-radius:20px; display:inline-flex; align-items:center; gap:4px; }
 .sp-post-body { padding:10px 11px; flex:1; display:flex; flex-direction:column; gap:6px; }
 .sp-post-plats { display:flex; gap:5px; }
 .sp-post-plats i { width:20px; height:20px; border-radius:5px; color:#fff; display:flex; align-items:center; justify-content:center; font-size:.64rem; }
@@ -327,12 +330,19 @@
         @forelse($posts as $p)
         <div class="sp-post">
             <div class="sp-post-img" @if($p->image) style="background-image:url('{{ asset('storage/'.$p->image) }}')" @endif>
-                @if($p->is_reel)<i class="fas fa-film"></i>@elseif(!$p->image)<i class="fas fa-align-left"></i>@endif
+                @if($p->is_reel && $p->video)
+                    <span class="sp-post-reel-chip"><i class="fas fa-film"></i> Reel</span>
+                    <video class="sp-post-video" src="{{ asset('storage/'.$p->video) }}#t=0.5" muted preload="metadata" playsinline></video>
+                    <span class="sp-post-play"><i class="fas fa-play"></i></span>
+                @elseif($p->is_reel)
+                    <i class="fas fa-film"></i>
+                @elseif(!$p->image)
+                    <i class="fas fa-align-left"></i>
+                @endif
             </div>
             <div class="sp-post-body">
                 <div class="sp-post-plats">
                     @foreach($p->platforms ?? [] as $pl)<i class="p-{{ $pl }} fab fa-{{ $pl === 'google' ? 'google' : $pl }}"></i>@endforeach
-                    @if($p->is_reel)<span style="font-size:.6rem;font-weight:700;color:#0a7ce0;background:#e7f2ff;padding:2px 7px;border-radius:20px;margin-left:auto"><i class="fas fa-film"></i> Reel</span>@endif
                 </div>
                 <p>{{ Str::limit($p->body, 70) }}</p>
                 @if($p->location)<p style="font-size:.7rem;color:#8496ad"><i class="fas fa-map-marker-alt"></i> {{ Str::limit($p->location, 24) }}</p>@endif
