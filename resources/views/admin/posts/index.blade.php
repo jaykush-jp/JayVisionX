@@ -44,6 +44,7 @@
 .sp-drop input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
 .sp-thumb { margin-top:10px; display:none; }
 .sp-thumb img { max-height:120px; border-radius:10px; border:1px solid #e6ecf5; }
+.sp-thumb video { max-height:220px; max-width:100%; width:auto; height:auto; border-radius:10px; border:1px solid #e6ecf5; display:block; background:#000; }
 .sp-thumb.show { display:block; }
 
 /* post-type (Post / Reel) segmented control */
