@@ -149,6 +149,7 @@
 .sp-post-plats .p-instagram { background:linear-gradient(45deg,#e6683c,#bc1888); }
 .sp-post-plats .p-facebook { background:#1877f2; }
 .sp-post-plats .p-google { background:#0f9d58; }
+.sp-post-plats .p-linkedin { background:#0a66c2; }
 .sp-post p { margin:0; font-size:.76rem; color:#44566d; line-height:1.45; }
 .sp-post-foot { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:4px; }
 .sp-status { font-size:.66rem; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:capitalize; }
@@ -198,7 +199,7 @@
 
         <div class="sp-field">
             <label><i class="fas fa-hashtag"></i> Hashtags</label>
-            <input type="text" id="spHashtags" name="hashtags" class="sp-input" maxlength="500" value="{{ old('hashtags') }}" placeholder="#digitalmarketing #seo #delhi">
+            <input type="text" id="spHashtags" name="hashtags" class="sp-input" maxlength="2000" value="{{ old('hashtags') }}" placeholder="#digitalmarketing #seo #delhi">
             <span class="sp-hint">Space separated — # auto-added if missing.</span>
         </div>
 
@@ -342,7 +343,7 @@
             </div>
             <div class="sp-post-body">
                 <div class="sp-post-plats">
-                    @foreach($p->platforms ?? [] as $pl)<i class="p-{{ $pl }} fab fa-{{ $pl === 'google' ? 'google' : $pl }}"></i>@endforeach
+                    @foreach($p->platforms ?? [] as $pl)<i class="p-{{ $pl }} fab fa-{{ $pl === 'google' ? 'google' : ($pl === 'linkedin' ? 'linkedin-in' : $pl) }}"></i>@endforeach
                 </div>
                 <p>{{ Str::limit($p->body, 70) }}</p>
                 @if($p->location)<p style="font-size:.7rem;color:#8496ad"><i class="fas fa-map-marker-alt"></i> {{ Str::limit($p->location, 24) }}</p>@endif

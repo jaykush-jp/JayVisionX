@@ -30,7 +30,7 @@ class AdminSocialPostController extends Controller
     {
         $data = $request->validate([
             'body'         => 'required|string',
-            'hashtags'     => 'nullable|string|max:500',
+            'hashtags'     => 'nullable|string|max:2000',
             'location'     => 'nullable|string|max:120',
             'platforms'    => 'required|array|min:1',
             'platforms.*'  => 'in:google,facebook,instagram,linkedin',
