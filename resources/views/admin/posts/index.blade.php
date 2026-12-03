@@ -418,6 +418,72 @@
     }
     [body, tags, loc].forEach(function (el) { el && el.addEventListener('input', render); });
 
+    /* ---- Rich paste: keep bold/italic from copied text by converting it to
+       Unicode styled characters (shows styled on Instagram/Facebook/LinkedIn). ---- */
+    var PASTE_BLOCK = { P:1, DIV:1, LI:1, UL:1, OL:1, H1:1, H2:1, H3:1, H4:1, H5:1, H6:1, TR:1, BLOCKQUOTE:1, SECTION:1, ARTICLE:1, HEADER:1, FOOTER:1 };
+
+    function pasteIsBold(el) {
+        var tag = el.tagName;
+        if (tag === 'B' || tag === 'STRONG' || /^H[1-6]$/.test(tag)) return true;
+        var fw = el.style && el.style.fontWeight;
+        return !!fw && (fw === 'bold' || fw === 'bolder' || parseInt(fw, 10) >= 600);
+    }
+    function pasteIsItalic(el) {
+        var tag = el.tagName;
+        if (tag === 'I' || tag === 'EM') return true;
+        var fs = el.style && el.style.fontStyle;
+        return !!fs && fs.indexOf('italic') !== -1;
+    }
+    function pasteStyleRun(t, bold, italic) {
+        if (bold && italic) return toBoldItalic(t);
+        if (bold) return toBold(t);
+        if (italic) return toItalic(t);
+        return t;
+    }
+    function pasteWalk(node, bold, italic, out) {
+        node.childNodes.forEach(function (child) {
+            if (child.nodeType === 3) {
+                var t = child.textContent.replace(/\s+/g, ' ');
+                if (t) out.s += pasteStyleRun(t, bold, italic);
+            } else if (child.nodeType === 1) {
+                var tag = child.tagName;
+                if (tag === 'BR') { out.s += '\n'; return; }
+                if (tag === 'STYLE' || tag === 'SCRIPT') return;
+                var b = bold || pasteIsBold(child);
+                var i = italic || pasteIsItalic(child);
+                var isBlock = PASTE_BLOCK[tag];
+                if (isBlock && out.s && !/\n$/.test(out.s)) out.s += '\n';
+                if (tag === 'LI') out.s += '• ';
+                pasteWalk(child, b, i, out);
+                if (isBlock && !/\n$/.test(out.s)) out.s += '\n';
+            }
+        });
+    }
+    function htmlToStyled(html) {
+        var tpl = document.createElement('template');
+        tpl.innerHTML = html;
+        var out = { s: '' };
+        pasteWalk(tpl.content, false, false, out);
+        return out.s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    function insertAtCursor(el, textToInsert) {
+        var start = el.selectionStart, end = el.selectionEnd;
+        el.value = el.value.slice(0, start) + textToInsert + el.value.slice(end);
+        var pos = start + textToInsert.length;
+        el.setSelectionRange(pos, pos);
+        el.dispatchEvent(new Event('input'));
+    }
+    if (body) body.addEventListener('paste', function (e) {
+        var cd = e.clipboardData || window.clipboardData;
+        if (!cd) return;
+        var html = cd.getData('text/html');
+        if (!html) return; // plain text (Unicode styling, if any, is preserved as-is)
+        var styled = htmlToStyled(html);
+        if (!styled) return;
+        e.preventDefault();
+        insertAtCursor(body, styled);
+    });
+
     // image preview
     if (img) img.addEventListener('change', function () {
         var f = this.files && this.files[0];
@@ -551,6 +617,18 @@
         }
         return o;
     }
+    // Sans-serif bold-italic (pairs with toBold); digits fall back to bold digits.
+    function toBoldItalic(s) {
+        var o = '';
+        for (const ch of s) {
+            var c = ch.codePointAt(0);
+            if (c >= 65 && c <= 90) o += String.fromCodePoint(0x1D63C + c - 65);
+            else if (c >= 97 && c <= 122) o += String.fromCodePoint(0x1D656 + c - 97);
+            else if (c >= 48 && c <= 57) o += String.fromCodePoint(0x1D7EC + c - 48);
+            else o += ch;
+        }
+        return o;
+    }
     function toNormal(s) {
         var o = '';
         for (const ch of s) {
@@ -560,13 +638,15 @@
             else if (c >= 0x1D7EC && c <= 0x1D7F5) o += String.fromCharCode(48 + (c - 0x1D7EC));
             else if (c >= 0x1D434 && c <= 0x1D44D) o += String.fromCharCode(65 + (c - 0x1D434));
             else if (c >= 0x1D44E && c <= 0x1D467) o += String.fromCharCode(97 + (c - 0x1D44E));
+            else if (c >= 0x1D63C && c <= 0x1D655) o += String.fromCharCode(65 + (c - 0x1D63C)); // bold-italic A-Z
+            else if (c >= 0x1D656 && c <= 0x1D66F) o += String.fromCharCode(97 + (c - 0x1D656)); // bold-italic a-z
             else if (c === 0x210E) o += 'h';
             else o += ch;
         }
         return o;
     }
-    function isBold(s)   { for (const ch of s) { var c = ch.codePointAt(0); if ((c >= 0x1D5D4 && c <= 0x1D607) || (c >= 0x1D7EC && c <= 0x1D7F5)) return true; } return false; }
-    function isItalic(s) { for (const ch of s) { var c = ch.codePointAt(0); if ((c >= 0x1D434 && c <= 0x1D467) || c === 0x210E) return true; } return false; }
+    function isBold(s)   { for (const ch of s) { var c = ch.codePointAt(0); if ((c >= 0x1D5D4 && c <= 0x1D607) || (c >= 0x1D7EC && c <= 0x1D7F5) || (c >= 0x1D63C && c <= 0x1D66F)) return true; } return false; }
+    function isItalic(s) { for (const ch of s) { var c = ch.codePointAt(0); if ((c >= 0x1D434 && c <= 0x1D467) || c === 0x210E || (c >= 0x1D63C && c <= 0x1D66F)) return true; } return false; }
 
     // Mirror of SocialPost::styleForSocial() for the live preview.
     window.jvxStyleText = function (t) {
