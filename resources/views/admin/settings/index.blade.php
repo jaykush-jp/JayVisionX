@@ -9,6 +9,7 @@
     <div class="settings-tabs">
         <button type="button" class="tab-btn active" data-tab="general">General</button>
         <button type="button" class="tab-btn" data-tab="hero">Hero Section</button>
+        <button type="button" class="tab-btn" data-tab="homestats">Home Stats</button>
         <button type="button" class="tab-btn" data-tab="social">Social Media</button>
         <button type="button" class="tab-btn" data-tab="seo">SEO</button>
         <button type="button" class="tab-btn" data-tab="analytics">Analytics</button>
@@ -99,6 +100,80 @@
                     <input type="text" name="hero_cta_link" class="form-control" value="{{ $settings['hero_cta_link'] ?? '/contact' }}">
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Home Stats Tab -->
+    <div class="tab-content" id="tab-homestats">
+        <div class="admin-form-card">
+            <h3 class="form-section-title">Hero Highlights <small style="font-weight:400;color:#8496ad">— hero section ke neeche 3 numbers</small></h3>
+            @php
+                $heroDefaults = [
+                    1 => ['40', '+', 'Projects Done'],
+                    2 => ['50', '+', 'Happy Clients'],
+                    3 => ['3',  '+', 'Years Experience'],
+                ];
+            @endphp
+            @foreach($heroDefaults as $i => $d)
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label>Stat {{ $i }} — Number</label>
+                    <input type="text" name="hero_stat{{ $i }}_number" class="form-control" value="{{ $settings['hero_stat'.$i.'_number'] ?? $d[0] }}" placeholder="{{ $d[0] }}">
+                </div>
+                <div class="form-group">
+                    <label>Suffix</label>
+                    <input type="text" name="hero_stat{{ $i }}_suffix" class="form-control" value="{{ $settings['hero_stat'.$i.'_suffix'] ?? $d[1] }}" placeholder="+ / % / x" maxlength="4">
+                </div>
+                <div class="form-group">
+                    <label>Label</label>
+                    <input type="text" name="hero_stat{{ $i }}_label" class="form-control" value="{{ $settings['hero_stat'.$i.'_label'] ?? $d[2] }}" placeholder="{{ $d[2] }}">
+                </div>
+            </div>
+            @endforeach
+            <small class="text-muted"><i class="fas fa-circle-info"></i> Number sirf ginti (jaise 40). Symbol (+ / % / x) ko Suffix me daalo — number 0 se animate hoke count hota hai.</small>
+        </div>
+
+        <div class="admin-form-card">
+            <h3 class="form-section-title">"Our Results" Section</h3>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>Eyebrow (small badge)</label>
+                    <input type="text" name="results_eyebrow" class="form-control" value="{{ $settings['results_eyebrow'] ?? 'Our Results' }}" placeholder="Our Results">
+                </div>
+                <div class="form-group">
+                    <label>Heading</label>
+                    <input type="text" name="results_heading" class="form-control" value="{{ $settings['results_heading'] ?? 'Digital Marketing Results That Speak For Themselves' }}">
+                </div>
+            </div>
+            @php
+                $resultDefaults = [
+                    1 => ['300', '%', 'Average Traffic Growth',   'fa-chart-line'],
+                    2 => ['5',   'x', 'ROI on Ad Campaigns',      'fa-bullseye'],
+                    3 => ['98',  '%', 'Client Satisfaction Rate', 'fa-star'],
+                    4 => ['40',  '+', 'Projects Delivered',       'fa-trophy'],
+                ];
+            @endphp
+            @foreach($resultDefaults as $i => $d)
+            <div class="form-row-4" style="display:grid;grid-template-columns:90px 70px 1fr 160px;gap:12px;align-items:end;margin-bottom:12px">
+                <div class="form-group" style="margin:0">
+                    <label>Stat {{ $i }} No.</label>
+                    <input type="text" name="results_stat{{ $i }}_number" class="form-control" value="{{ $settings['results_stat'.$i.'_number'] ?? $d[0] }}" placeholder="{{ $d[0] }}">
+                </div>
+                <div class="form-group" style="margin:0">
+                    <label>Suffix</label>
+                    <input type="text" name="results_stat{{ $i }}_suffix" class="form-control" value="{{ $settings['results_stat'.$i.'_suffix'] ?? $d[1] }}" maxlength="4">
+                </div>
+                <div class="form-group" style="margin:0">
+                    <label>Label</label>
+                    <input type="text" name="results_stat{{ $i }}_label" class="form-control" value="{{ $settings['results_stat'.$i.'_label'] ?? $d[2] }}">
+                </div>
+                <div class="form-group" style="margin:0">
+                    <label>Icon <i class="fas {{ $settings['results_stat'.$i.'_icon'] ?? $d[3] }}"></i></label>
+                    <input type="text" name="results_stat{{ $i }}_icon" class="form-control" value="{{ $settings['results_stat'.$i.'_icon'] ?? $d[3] }}" placeholder="{{ $d[3] }}">
+                </div>
+            </div>
+            @endforeach
+            <small class="text-muted"><i class="fas fa-circle-info"></i> Icon = Font Awesome class, jaise <code>fa-chart-line</code>, <code>fa-bullseye</code>, <code>fa-rocket</code>. Full list: fontawesome.com/icons</small>
         </div>
     </div>
 

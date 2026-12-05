@@ -22,6 +22,16 @@ class AdminSettingController extends Controller
         'meta_title', 'meta_description', 'meta_keywords',
         'footer_about',
         'hero_title', 'hero_subtitle', 'hero_cta_text', 'hero_cta_link',
+        // Hero highlight stats (3)
+        'hero_stat1_number', 'hero_stat1_suffix', 'hero_stat1_label',
+        'hero_stat2_number', 'hero_stat2_suffix', 'hero_stat2_label',
+        'hero_stat3_number', 'hero_stat3_suffix', 'hero_stat3_label',
+        // "Our Results" section heading + stats (4)
+        'results_eyebrow', 'results_heading',
+        'results_stat1_number', 'results_stat1_suffix', 'results_stat1_label', 'results_stat1_icon',
+        'results_stat2_number', 'results_stat2_suffix', 'results_stat2_label', 'results_stat2_icon',
+        'results_stat3_number', 'results_stat3_suffix', 'results_stat3_label', 'results_stat3_icon',
+        'results_stat4_number', 'results_stat4_suffix', 'results_stat4_label', 'results_stat4_icon',
         'google_analytics', 'google_tag_manager',
         'meta_pixel_id', 'google_ads_id', 'google_ads_conversion_label',
     ];

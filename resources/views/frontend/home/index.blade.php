@@ -42,21 +42,21 @@
                 <p class="hero-subtitle">
                     {{ \App\Models\Setting::get('hero_subtitle', 'We deliver measurable results through powerful Digital Marketing, SEO, PPC, Social Media Marketing, and cutting-edge Website & App Development.') }}
                 </p>
+                @php
+                    $heroStats = [
+                        ['n' => \App\Models\Setting::get('hero_stat1_number', '40'), 's' => \App\Models\Setting::get('hero_stat1_suffix', '+'), 'l' => \App\Models\Setting::get('hero_stat1_label', 'Projects Done')],
+                        ['n' => \App\Models\Setting::get('hero_stat2_number', '50'), 's' => \App\Models\Setting::get('hero_stat2_suffix', '+'), 'l' => \App\Models\Setting::get('hero_stat2_label', 'Happy Clients')],
+                        ['n' => \App\Models\Setting::get('hero_stat3_number', '3'),  's' => \App\Models\Setting::get('hero_stat3_suffix', '+'), 'l' => \App\Models\Setting::get('hero_stat3_label', 'Years Experience')],
+                    ];
+                @endphp
                 <div class="hero-stats">
+                    @foreach($heroStats as $i => $st)
                     <div class="hero-stat">
-                        <span class="stat-number" data-count="40">0</span><span>+</span>
-                        <span class="stat-label">Projects Done</span>
+                        <span class="stat-number" data-count="{{ (int) preg_replace('/[^0-9]/', '', $st['n']) }}">0</span><span>{{ $st['s'] }}</span>
+                        <span class="stat-label">{{ $st['l'] }}</span>
                     </div>
-                    <div class="hero-stat-divider"></div>
-                    <div class="hero-stat">
-                        <span class="stat-number" data-count="50">0</span><span>+</span>
-                        <span class="stat-label">Happy Clients</span>
-                    </div>
-                    <div class="hero-stat-divider"></div>
-                    <div class="hero-stat">
-                        <span class="stat-number" data-count="3">0</span><span>+</span>
-                        <span class="stat-label">Years Experience</span>
-                    </div>
+                    @if(!$loop->last)<div class="hero-stat-divider"></div>@endif
+                    @endforeach
                 </div>
                 <div class="hero-actions">
                     <a href="{{ \App\Models\Setting::get('hero_cta_link', '/contact') }}" class="btn btn-primary btn-lg">
@@ -378,31 +378,28 @@
 <section class="section results-section">
     <div class="results-bg-overlay"></div>
     <div class="container">
+        @php
+            $resultsEyebrow = \App\Models\Setting::get('results_eyebrow', 'Our Results');
+            $resultsHeading = \App\Models\Setting::get('results_heading', 'Digital Marketing Results That Speak For Themselves');
+            $resultStats = [
+                ['n' => \App\Models\Setting::get('results_stat1_number', '300'), 's' => \App\Models\Setting::get('results_stat1_suffix', '%'), 'l' => \App\Models\Setting::get('results_stat1_label', 'Average Traffic Growth'),   'i' => \App\Models\Setting::get('results_stat1_icon', 'fa-chart-line')],
+                ['n' => \App\Models\Setting::get('results_stat2_number', '5'),   's' => \App\Models\Setting::get('results_stat2_suffix', 'x'), 'l' => \App\Models\Setting::get('results_stat2_label', 'ROI on Ad Campaigns'),      'i' => \App\Models\Setting::get('results_stat2_icon', 'fa-bullseye')],
+                ['n' => \App\Models\Setting::get('results_stat3_number', '98'),  's' => \App\Models\Setting::get('results_stat3_suffix', '%'), 'l' => \App\Models\Setting::get('results_stat3_label', 'Client Satisfaction Rate'), 'i' => \App\Models\Setting::get('results_stat3_icon', 'fa-star')],
+                ['n' => \App\Models\Setting::get('results_stat4_number', '40'),  's' => \App\Models\Setting::get('results_stat4_suffix', '+'), 'l' => \App\Models\Setting::get('results_stat4_label', 'Projects Delivered'),       'i' => \App\Models\Setting::get('results_stat4_icon', 'fa-trophy')],
+            ];
+        @endphp
         <div class="section-header light" data-aos="fade-up">
-            <span class="section-badge light">Our Results</span>
-            <h2 class="section-title">Digital Marketing Results That Speak For Themselves</h2>
+            <span class="section-badge light">{{ $resultsEyebrow }}</span>
+            <h2 class="section-title">{{ $resultsHeading }}</h2>
         </div>
         <div class="results-grid" data-aos="fade-up" data-aos-delay="100">
-            <div class="result-item" data-aos="zoom-in" data-aos-delay="0">
-                <div class="result-icon"><i class="fas fa-chart-line"></i></div>
-                <div class="result-number"><span class="count-num" data-count="300">0</span>%</div>
-                <div class="result-label">Average Traffic Growth</div>
+            @foreach($resultStats as $i => $st)
+            <div class="result-item" data-aos="zoom-in" data-aos-delay="{{ $i * 100 }}">
+                <div class="result-icon"><i class="fas {{ $st['i'] }}"></i></div>
+                <div class="result-number"><span class="count-num" data-count="{{ (int) preg_replace('/[^0-9]/', '', $st['n']) }}">0</span>{{ $st['s'] }}</div>
+                <div class="result-label">{{ $st['l'] }}</div>
             </div>
-            <div class="result-item" data-aos="zoom-in" data-aos-delay="100">
-                <div class="result-icon"><i class="fas fa-bullseye"></i></div>
-                <div class="result-number"><span class="count-num" data-count="5">0</span>x</div>
-                <div class="result-label">ROI on Ad Campaigns</div>
-            </div>
-            <div class="result-item" data-aos="zoom-in" data-aos-delay="200">
-                <div class="result-icon"><i class="fas fa-star"></i></div>
-                <div class="result-number"><span class="count-num" data-count="98">0</span>%</div>
-                <div class="result-label">Client Satisfaction Rate</div>
-            </div>
-            <div class="result-item" data-aos="zoom-in" data-aos-delay="300">
-                <div class="result-icon"><i class="fas fa-trophy"></i></div>
-                <div class="result-number"><span class="count-num" data-count="40">0</span>+</div>
-                <div class="result-label">Projects Delivered</div>
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
