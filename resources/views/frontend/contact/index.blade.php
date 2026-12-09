@@ -135,3 +135,33 @@
 </section>
 
 @endsection
+
+@section('scripts')
+<script>
+    // Pre-select the "Service Interested In" dropdown when arriving from a
+    // service page. The value comes from the URL hash (#service=...), which
+    // keeps the shareable URL as a clean /contact (no crawlable ?service=
+    // variants). Legacy ?service= links are still honoured.
+    (function () {
+        var hash = window.location.hash || '';
+        var wanted = '';
+        if (hash.indexOf('service=') !== -1) {
+            var raw = hash.split('service=')[1].split('&')[0].replace(/\+/g, ' ');
+            wanted = decodeURIComponent(raw);
+        } else {
+            wanted = new URLSearchParams(window.location.search).get('service') || '';
+        }
+        if (!wanted) return;
+
+        var select = document.getElementById('service_interested');
+        if (!select) return;
+
+        var match = Array.prototype.find.call(select.options, function (o) {
+            return o.value.toLowerCase() === wanted.toLowerCase();
+        });
+        if (match) {
+            select.value = match.value;
+        }
+    })();
+</script>
+@endsection

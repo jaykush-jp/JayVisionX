@@ -70,9 +70,12 @@ Route::get('/robots.txt', function () {
     $lines = [
         'User-agent: *',
         '',
-        '# Block the admin panel only (exact /admin and everything under it)',
+        '# Block the admin panel (exact /admin and everything under it)',
         'Disallow: /admin$',
         'Disallow: /admin/',
+        '',
+        '# POST-only AJAX endpoints — not real pages (stops 405 crawl errors)',
+        'Disallow: /chatbot',
         '',
         '# Everything else — including CSS, JS and images — is crawlable',
         'Allow: /',

@@ -61,7 +61,7 @@
                 <div class="sidebar-card cta-sidebar">
                     <h3>Get This Service</h3>
                     <p>Ready to get started? Contact us for a free consultation and custom quote.</p>
-                    <a href="{{ route('contact') }}?service={{ urlencode($service->title) }}" class="btn btn-primary btn-full">Get Free Quote</a>
+                    <a href="{{ route('contact') }}#service={{ rawurlencode($service->title) }}" class="btn btn-primary btn-full">Get Free Quote</a>
                     <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number','919999999999') }}?text=I'm interested in {{ urlencode($service->title) }}" target="_blank" class="btn btn-whatsapp-lg btn-full mt-2">
                         <i class="fab fa-whatsapp"></i> WhatsApp Us
                     </a>
