@@ -4,68 +4,108 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
+use App\Models\Page;
 use App\Models\Project;
 use App\Models\Service;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
+/**
+ * Dynamic XML sitemap.
+ *
+ * - Lists only canonical, publicly indexable HTTPS URLs (URLs follow APP_URL,
+ *   which is https in production, matching the <link rel="canonical"> tag).
+ * - Published content only: Service/Project/Blog ->active() excludes drafts and
+ *   unpublished rows; there are no soft-deletes, so deleted rows never appear.
+ * - <lastmod> uses real content dates and is omitted when none is reliable.
+ * - No <changefreq>/<priority> (Google ignores them).
+ * - Cached and auto-invalidated whenever a Service/Project/Blog/Page is saved or
+ *   deleted (publish, unpublish, update, slug change, delete) via
+ *   {@see \App\Models\Concerns\InvalidatesSitemap}.
+ */
 class SitemapController extends Controller
 {
+    /** Cache key shared with InvalidatesSitemap for invalidation. */
+    public const CACHE_KEY = 'seo.sitemap.xml';
+
     public function index()
+    {
+        $xml = Cache::remember(self::CACHE_KEY, now()->addDay(), fn () => $this->build());
+
+        return response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    /** Build the sitemap XML from current, published content. */
+    private function build(): string
     {
         $urls = [];
 
-        // Static pages (loc, changefreq, priority)
-        $static = [
-            ['route' => 'home',     'freq' => 'daily',   'priority' => '1.0'],
-            ['route' => 'about',    'freq' => 'monthly', 'priority' => '0.8'],
-            ['route' => 'services', 'freq' => 'weekly',  'priority' => '0.9'],
-            ['route' => 'projects', 'freq' => 'weekly',  'priority' => '0.8'],
-            ['route' => 'blog',     'freq' => 'daily',   'priority' => '0.8'],
-            ['route' => 'contact',  'freq' => 'monthly', 'priority' => '0.7'],
-            ['route' => 'privacy',  'freq' => 'yearly',  'priority' => '0.3'],
-            ['route' => 'terms',    'freq' => 'yearly',  'priority' => '0.3'],
-        ];
-        foreach ($static as $page) {
-            $urls[] = [
-                'loc'     => route($page['route']),
-                'lastmod' => now()->toAtomString(),
-                'freq'    => $page['freq'],
-                'priority' => $page['priority'],
-            ];
+        // Static, canonical, indexable pages. lastmod = freshest real content
+        // date; omitted where no reliable date exists (privacy/terms).
+        $urls[] = ['loc' => route('home'),     'lastmod' => $this->freshest([$this->pageDate('home'), $this->latestActive(Service::class), $this->latestActive(Project::class), $this->latestActive(Blog::class)])];
+        $urls[] = ['loc' => route('about'),    'lastmod' => $this->pageDate('about')];
+        $urls[] = ['loc' => route('services'), 'lastmod' => $this->freshest([$this->pageDate('services'), $this->latestActive(Service::class)])];
+        $urls[] = ['loc' => route('projects'), 'lastmod' => $this->freshest([$this->pageDate('projects'), $this->latestActive(Project::class)])];
+        $urls[] = ['loc' => route('blog'),     'lastmod' => $this->freshest([$this->pageDate('blog'), $this->latestActive(Blog::class)])];
+        $urls[] = ['loc' => route('contact'),  'lastmod' => $this->pageDate('contact')];
+        $urls[] = ['loc' => route('privacy'),  'lastmod' => null];
+        $urls[] = ['loc' => route('terms'),    'lastmod' => null];
+
+        // Published dynamic content (active() excludes drafts/unpublished).
+        foreach (Service::active()->get(['slug', 'updated_at']) as $s) {
+            $urls[] = ['loc' => route('services.show', $s->slug), 'lastmod' => $s->updated_at];
+        }
+        foreach (Project::active()->get(['slug', 'updated_at']) as $p) {
+            $urls[] = ['loc' => route('projects.show', $p->slug), 'lastmod' => $p->updated_at];
+        }
+        foreach (Blog::active()->get(['slug', 'updated_at']) as $b) {
+            $urls[] = ['loc' => route('blog.show', $b->slug), 'lastmod' => $b->updated_at];
         }
 
-        // Dynamic content
-        foreach (Service::active()->get() as $s) {
-            $urls[] = $this->entry(route('services.show', $s->slug), $s->updated_at, 'monthly', '0.7');
-        }
-        foreach (Project::active()->get() as $p) {
-            $urls[] = $this->entry(route('projects.show', $p->slug), $p->updated_at, 'monthly', '0.6');
-        }
-        foreach (Blog::active()->get() as $b) {
-            $urls[] = $this->entry(route('blog.show', $b->slug), $b->updated_at, 'weekly', '0.6');
-        }
+        return $this->render($urls);
+    }
 
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    /** Render the <urlset> XML; <lastmod> is emitted only when known. */
+    private function render(array $urls): string
+    {
+        $xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach ($urls as $u) {
             $xml .= "  <url>\n";
             $xml .= '    <loc>' . htmlspecialchars($u['loc'], ENT_XML1) . "</loc>\n";
-            $xml .= '    <lastmod>' . $u['lastmod'] . "</lastmod>\n";
-            $xml .= '    <changefreq>' . $u['freq'] . "</changefreq>\n";
-            $xml .= '    <priority>' . $u['priority'] . "</priority>\n";
+            if (! empty($u['lastmod'])) {
+                $xml .= '    <lastmod>' . $u['lastmod']->toAtomString() . "</lastmod>\n";
+            }
             $xml .= "  </url>\n";
         }
-        $xml .= '</urlset>';
+        $xml .= '</urlset>' . "\n";
 
-        return response($xml, 200)->header('Content-Type', 'application/xml');
+        return $xml;
     }
 
-    private function entry($loc, $lastmod, $freq, $priority)
+    /** Most recent updated_at among active rows of a model, or null. */
+    private function latestActive(string $model): ?Carbon
     {
-        return [
-            'loc'      => $loc,
-            'lastmod'  => $lastmod ? $lastmod->toAtomString() : now()->toAtomString(),
-            'freq'     => $freq,
-            'priority' => $priority,
-        ];
+        $max = $model::query()->where('is_active', true)->max('updated_at');
+
+        return $max ? Carbon::parse($max) : null;
+    }
+
+    /** updated_at of a managed Page row (if it exists), else null. */
+    private function pageDate(string $name): ?Carbon
+    {
+        return Page::where('page_name', $name)->first()?->updated_at;
+    }
+
+    /** The newest non-null Carbon date from a list, or null. */
+    private function freshest(array $dates): ?Carbon
+    {
+        $dates = array_values(array_filter($dates));
+        if (! $dates) {
+            return null;
+        }
+        usort($dates, fn ($a, $b) => $b->getTimestamp() <=> $a->getTimestamp());
+
+        return $dates[0];
     }
 }

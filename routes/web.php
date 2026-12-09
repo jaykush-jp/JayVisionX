@@ -69,15 +69,20 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 Route::get('/robots.txt', function () {
     $lines = [
         'User-agent: *',
-        'Disallow: /admin',
+        '',
+        '# Block the admin panel only (exact /admin and everything under it)',
+        'Disallow: /admin$',
         'Disallow: /admin/',
+        '',
+        '# Everything else — including CSS, JS and images — is crawlable',
         'Allow: /',
         '',
+        '# XML Sitemap',
         'Sitemap: ' . route('sitemap'),
     ];
 
     return response(implode("\n", $lines) . "\n", 200)
-        ->header('Content-Type', 'text/plain');
+        ->header('Content-Type', 'text/plain; charset=UTF-8');
 })->name('robots');
 
 // Support chatbot
