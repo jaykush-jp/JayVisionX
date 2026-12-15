@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.auth' => \App\Http\Middleware\AdminAuth::class,
         ]);
 
+        // Admin-managed 301/302 redirects, checked before routing so removed
+        // URLs are caught too. Inert unless a matching active redirect exists.
+        $middleware->prepend(\App\Http\Middleware\HandleRedirects::class);
+
         // Inbound lead webhooks (Meta / Google Ads) are server-to-server and
         // carry no session cookie, so they are exempt from CSRF.
         $middleware->validateCsrfTokens(except: [

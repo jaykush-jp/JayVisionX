@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\AdminServiceController;
 use App\Http\Controllers\Admin\AdminIndustryController;
+use App\Http\Controllers\Admin\AdminRedirectController;
 use App\Http\Controllers\Admin\AdminProjectController;
 use App\Http\Controllers\Admin\AdminBlogController;
 use App\Http\Controllers\Admin\AdminTestimonialController;
@@ -131,6 +132,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('services/{id}/toggle-status', [AdminServiceController::class, 'toggleStatus'])->name('services.toggle-status');
         Route::resource('industries', AdminIndustryController::class)->except('show');
         Route::post('industries/{id}/toggle-status', [AdminIndustryController::class, 'toggleStatus'])->name('industries.toggle-status');
+        Route::resource('redirects', AdminRedirectController::class)->except('show');
+        Route::post('redirects/{id}/toggle-status', [AdminRedirectController::class, 'toggleStatus'])->name('redirects.toggle-status');
 
         // Projects
         Route::resource('projects', AdminProjectController::class)->except('show');
