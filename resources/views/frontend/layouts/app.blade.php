@@ -308,10 +308,10 @@
                     <div class="footer-col footer-about">
                         @if (\App\Models\Setting::get('site_logo'))
                             <img src="{{ asset('storage/' . \App\Models\Setting::get('site_logo')) }}"
-                                alt="JayVisionX — Digital Marketing &amp; Website Development Company" class="footer-logo">
+                                alt="JayVisionX — Digital Marketing &amp; Website Development Company" class="footer-logo" loading="lazy" decoding="async">
                         @else
                             <img src="{{ asset('images/logo.png') }}"
-                                alt="JayVisionX — Digital Marketing &amp; Website Development Company" class="footer-logo">
+                                alt="JayVisionX — Digital Marketing &amp; Website Development Company" class="footer-logo" loading="lazy" decoding="async">
                         @endif
                         <p>{{ \App\Models\Setting::get('footer_about', 'JayVisionX is a leading Digital Growth & Technology Company in Delhi NCR. We help businesses grow with powerful digital strategies, stunning websites, and result-driven marketing campaigns.') }}
                         </p>

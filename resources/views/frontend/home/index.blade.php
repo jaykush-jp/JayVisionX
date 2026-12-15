@@ -5,6 +5,7 @@
 @section('meta_keywords', $page->meta_keywords ?? '')
 
 @section('head_extra')
+<link rel="preload" as="image" href="{{ asset('images/hero-visual.svg') }}" fetchpriority="high">
 <script type="application/ld+json">
 {
   "@@context": "https://schema.org",
@@ -292,7 +293,7 @@
             <div class="tech-item" data-aos="zoom-in" data-aos-delay="{{ $loop->index * 40 }}">
                 <div class="tech-icon" style="color: {{ $tech['color'] ?? '#1E5EFF' }}">
                     @if(!empty($tech['image']))
-                    <img src="{{ asset('storage/'.$tech['image']) }}" alt="{{ $tech['name'] ?? '' }}" style="width:48px;height:48px;object-fit:contain">
+                    <img src="{{ asset('storage/'.$tech['image']) }}" alt="{{ $tech['name'] ?? '' }}" width="48" height="48" loading="lazy" decoding="async" style="width:48px;height:48px;object-fit:contain">
                     @else
                     <i class="{{ $tech['icon'] ?? 'fas fa-code' }}"></i>
                     @endif
