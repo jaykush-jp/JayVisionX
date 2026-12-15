@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SocialPost;
+use App\Support\ImageUploader;
 use App\Services\GoogleBusinessProfileService;
 use App\Services\LinkedInService;
 use App\Services\MetaGraphService;
@@ -58,7 +59,7 @@ class AdminSocialPostController extends Controller
         if ($postType === 'reel') {
             $videoPath = $request->file('video')->store('social', 'public');
         } elseif ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('social', 'public');
+            $imagePath = ImageUploader::store($request->file('image'), 'social');
         }
 
         $status = match ($data['action']) {

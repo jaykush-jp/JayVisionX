@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -32,7 +33,7 @@ class AdminProjectController extends Controller
         $data['slug'] = Str::slug($request->title);
         $data['technologies'] = $request->technologies_input ? explode(',', $request->technologies_input) : null;
         if ($request->hasFile('thumbnail')) {
-            $data['thumbnail'] = $request->file('thumbnail')->store('projects', 'public');
+            $data['thumbnail'] = ImageUploader::store($request->file('thumbnail'), 'projects');
         }
         Project::create($data);
         return redirect()->route('admin.projects.index')->with('success', 'Project created.');
@@ -55,7 +56,7 @@ class AdminProjectController extends Controller
         $data['technologies'] = $request->technologies_input ? explode(',', $request->technologies_input) : null;
         if ($request->hasFile('thumbnail')) {
             if ($project->thumbnail) Storage::disk('public')->delete($project->thumbnail);
-            $data['thumbnail'] = $request->file('thumbnail')->store('projects', 'public');
+            $data['thumbnail'] = ImageUploader::store($request->file('thumbnail'), 'projects');
         }
         $project->update($data);
         return redirect()->route('admin.projects.index')->with('success', 'Project updated.');

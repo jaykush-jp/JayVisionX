@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Industry;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -27,7 +28,7 @@ class AdminIndustryController extends Controller
 
         $data = $this->payload($request);
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('industries', 'public');
+            $data['image'] = ImageUploader::store($request->file('image'), 'industries');
         }
 
         Industry::create($data);
@@ -46,7 +47,7 @@ class AdminIndustryController extends Controller
         $data = $this->payload($request);
         if ($request->hasFile('image')) {
             if ($industry->image) Storage::disk('public')->delete($industry->image);
-            $data['image'] = $request->file('image')->store('industries', 'public');
+            $data['image'] = ImageUploader::store($request->file('image'), 'industries');
         }
 
         $industry->update($data);

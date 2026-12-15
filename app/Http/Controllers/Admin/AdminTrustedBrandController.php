@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\TrustedBrand;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -37,7 +38,7 @@ class AdminTrustedBrandController extends Controller
         $data = $this->validated($request);
 
         if ($request->hasFile('logo')) {
-            $data['logo'] = $request->file('logo')->store('brands', 'public');
+            $data['logo'] = ImageUploader::store($request->file('logo'), 'brands');
         }
 
         TrustedBrand::create($data);
@@ -56,7 +57,7 @@ class AdminTrustedBrandController extends Controller
 
         if ($request->hasFile('logo')) {
             if ($trustedBrand->logo) Storage::disk('public')->delete($trustedBrand->logo);
-            $data['logo'] = $request->file('logo')->store('brands', 'public');
+            $data['logo'] = ImageUploader::store($request->file('logo'), 'brands');
         }
 
         $trustedBrand->update($data);

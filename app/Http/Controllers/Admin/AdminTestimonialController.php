@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Testimonial;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -20,7 +21,7 @@ class AdminTestimonialController extends Controller
         $request->validate(['client_name' => 'required', 'review' => 'required']);
         $data = $request->except(['photo', '_token']);
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('testimonials', 'public');
+            $data['photo'] = ImageUploader::store($request->file('photo'), 'testimonials');
         }
         Testimonial::create($data);
         return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial added.');
@@ -31,7 +32,7 @@ class AdminTestimonialController extends Controller
         $data = $request->except(['photo', '_token', '_method']);
         if ($request->hasFile('photo')) {
             if ($testimonial->photo) Storage::disk('public')->delete($testimonial->photo);
-            $data['photo'] = $request->file('photo')->store('testimonials', 'public');
+            $data['photo'] = ImageUploader::store($request->file('photo'), 'testimonials');
         }
         $testimonial->update($data);
         return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial updated.');

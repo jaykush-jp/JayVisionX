@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\TeamMember;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -31,7 +32,7 @@ class AdminTeamController extends Controller
     {
         $data = $this->validateData($request);
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('team', 'public');
+            $data['photo'] = ImageUploader::store($request->file('photo'), 'team');
         }
         TeamMember::create($data);
 
@@ -50,7 +51,7 @@ class AdminTeamController extends Controller
             if ($team->photo) {
                 Storage::disk('public')->delete($team->photo);
             }
-            $data['photo'] = $request->file('photo')->store('team', 'public');
+            $data['photo'] = ImageUploader::store($request->file('photo'), 'team');
         }
         $team->update($data);
 

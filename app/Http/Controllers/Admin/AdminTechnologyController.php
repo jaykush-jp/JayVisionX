@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -96,7 +97,7 @@ class AdminTechnologyController extends Controller
                 if ($image) {
                     Storage::disk('public')->delete($image); // replaced
                 }
-                $image = $files[$i]->store('technologies', 'public');
+                $image = ImageUploader::store($files[$i], 'technologies');
             }
 
             if ($image) {

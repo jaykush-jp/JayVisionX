@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -32,7 +33,7 @@ class AdminBlogController extends Controller
         $data['slug'] = Str::slug($request->title);
         $data['published_at'] = $request->filled('published_at') ? $request->published_at : null;
         if ($request->hasFile('thumbnail')) {
-            $data['thumbnail'] = $request->file('thumbnail')->store('blogs', 'public');
+            $data['thumbnail'] = ImageUploader::store($request->file('thumbnail'), 'blogs');
         }
         Blog::create($data);
         return redirect()->route('admin.blogs.index')->with('success', 'Blog post created.');
@@ -55,7 +56,7 @@ class AdminBlogController extends Controller
         $data['published_at'] = $request->filled('published_at') ? $request->published_at : null;
         if ($request->hasFile('thumbnail')) {
             if ($blog->thumbnail) Storage::disk('public')->delete($blog->thumbnail);
-            $data['thumbnail'] = $request->file('thumbnail')->store('blogs', 'public');
+            $data['thumbnail'] = ImageUploader::store($request->file('thumbnail'), 'blogs');
         }
         $blog->update($data);
         return redirect()->route('admin.blogs.index')->with('success', 'Blog post updated.');

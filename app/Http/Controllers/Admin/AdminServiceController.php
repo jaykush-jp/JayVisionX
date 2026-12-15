@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Service;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -40,7 +41,7 @@ class AdminServiceController extends Controller
         $data['tech_stack']   = $this->linesToArray($request->tech_stack_raw);
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('services', 'public');
+            $data['image'] = ImageUploader::store($request->file('image'), 'services');
         }
         $data['gallery'] = $this->storeGallery($request, []);
 
@@ -71,7 +72,7 @@ class AdminServiceController extends Controller
 
         if ($request->hasFile('image')) {
             if ($service->image) Storage::disk('public')->delete($service->image);
-            $data['image'] = $request->file('image')->store('services', 'public');
+            $data['image'] = ImageUploader::store($request->file('image'), 'services');
         }
 
         // Gallery: drop removed images, then append new uploads.
@@ -103,7 +104,7 @@ class AdminServiceController extends Controller
         if ($request->hasFile('gallery')) {
             foreach ($request->file('gallery') as $file) {
                 if ($file && $file->isValid()) {
-                    $existing[] = $file->store('services/gallery', 'public');
+                    $existing[] = ImageUploader::store($file, 'services/gallery');
                 }
             }
         }
