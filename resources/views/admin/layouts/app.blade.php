@@ -32,6 +32,9 @@
         <a href="{{ route('admin.services.index') }}" class="sidebar-link {{ request()->routeIs('admin.services*') ? 'active' : '' }}">
             <i class="fas fa-cogs"></i> <span>Services</span>
         </a>
+        <a href="{{ route('admin.industries.index') }}" class="sidebar-link {{ request()->routeIs('admin.industries*') ? 'active' : '' }}">
+            <i class="fas fa-industry"></i> <span>Industries</span>
+        </a>
         <a href="{{ route('admin.projects.index') }}" class="sidebar-link {{ request()->routeIs('admin.projects*') ? 'active' : '' }}">
             <i class="fas fa-briefcase"></i> <span>Projects</span>
         </a>
