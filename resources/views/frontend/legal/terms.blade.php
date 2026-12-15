@@ -5,6 +5,11 @@
 @section('meta_description', 'Read the terms and conditions governing the use of the JayVisionX website and services.')
 @section('content')
 
+<x-breadcrumb-ld :items="[
+    ['name' => 'Home', 'url' => route('home')],
+    ['name' => 'Terms & Conditions', 'url' => url()->current()],
+]" />
+
     @php
         $company = \App\Models\Setting::get('site_name', 'JayVisionX');
         $email   = \App\Models\Setting::get('site_email', 'info@jayvisionx.com');

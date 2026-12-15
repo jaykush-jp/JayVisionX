@@ -5,6 +5,11 @@
 @section('meta_description', 'Read the JayVisionX privacy policy to understand how we collect, use, and protect your personal information.')
 @section('content')
 
+<x-breadcrumb-ld :items="[
+    ['name' => 'Home', 'url' => route('home')],
+    ['name' => 'Privacy Policy', 'url' => url()->current()],
+]" />
+
     @php
         $company = \App\Models\Setting::get('site_name', 'JayVisionX');
         $email   = \App\Models\Setting::get('site_email', 'info@jayvisionx.com');

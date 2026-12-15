@@ -4,6 +4,28 @@
 @section('og_image', $service->image_url)
 @section('content')
 
+<x-breadcrumb-ld :items="[
+    ['name' => 'Home', 'url' => route('home')],
+    ['name' => 'Services', 'url' => route('services')],
+    ['name' => $service->title, 'url' => url()->current()],
+]" />
+@php
+    $serviceSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Service',
+        'name' => $service->title,
+        'serviceType' => $service->title,
+        'description' => (string) \Illuminate\Support\Str::limit(strip_tags((string) ($service->meta_description ?: ($service->short_description ?: $service->description))), 300),
+        'provider' => ['@type' => 'Organization', 'name' => 'JayVisionX', 'url' => url('/')],
+        'areaServed' => ['Noida', 'Greater Noida', 'Delhi', 'Gurugram', 'Ghaziabad', 'Delhi NCR'],
+        'url' => url()->current(),
+    ];
+    if ($service->image_url) {
+        $serviceSchema['image'] = $service->image_url;
+    }
+@endphp
+<x-json-ld :data="$serviceSchema" />
+
 <section class="page-banner">
     <div class="page-banner-overlay"></div>
     <div class="container">

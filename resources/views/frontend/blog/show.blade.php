@@ -5,6 +5,27 @@
 @section('og_image', $blog->thumbnail_url)
 @section('content')
 
+<x-breadcrumb-ld :items="[
+    ['name' => 'Home', 'url' => route('home')],
+    ['name' => 'Blog', 'url' => route('blog')],
+    ['name' => $blog->title, 'url' => url()->current()],
+]" />
+@php
+    $blogSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BlogPosting',
+        'headline' => (string) \Illuminate\Support\Str::limit($blog->title, 110),
+        'description' => (string) \Illuminate\Support\Str::limit(strip_tags((string) ($blog->meta_description ?: $blog->excerpt)), 300),
+        'image' => $blog->thumbnail_url,
+        'author' => ['@type' => 'Person', 'name' => $blog->author ?: 'JayVisionX'],
+        'publisher' => ['@type' => 'Organization', 'name' => 'JayVisionX', 'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')]],
+        'datePublished' => optional($blog->created_at)->toAtomString(),
+        'dateModified' => optional($blog->updated_at)->toAtomString(),
+        'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => url()->current()],
+    ];
+@endphp
+<x-json-ld :data="$blogSchema" />
+
 <section class="page-banner small-banner">
     <div class="page-banner-overlay"></div>
     <div class="container">

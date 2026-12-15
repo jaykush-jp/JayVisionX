@@ -3,6 +3,11 @@
 @section('meta_description', $page->meta_description ?? 'Explore our successful projects in website development, app development, digital marketing, and creative design.')
 @section('content')
 
+<x-breadcrumb-ld :items="[
+    ['name' => 'Home', 'url' => route('home')],
+    ['name' => 'Projects', 'url' => url()->current()],
+]" />
+
 <section class="page-banner">
     <div class="page-banner-overlay"></div>
     <div class="container">

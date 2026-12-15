@@ -4,6 +4,12 @@
 @section('og_image', $project->thumbnail_url)
 @section('content')
 
+<x-breadcrumb-ld :items="[
+    ['name' => 'Home', 'url' => route('home')],
+    ['name' => 'Projects', 'url' => route('projects')],
+    ['name' => $project->title, 'url' => url()->current()],
+]" />
+
 <section class="page-banner">
     <div class="page-banner-overlay"></div>
     <div class="container">

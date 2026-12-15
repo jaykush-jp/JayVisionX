@@ -3,6 +3,11 @@
 @section('meta_description', $page->meta_description ?? 'Explore JayVisionX services: SEO, Google Ads, Meta Ads, Social Media, Website Development, App Development and more.')
 @section('content')
 
+<x-breadcrumb-ld :items="[
+    ['name' => 'Home', 'url' => route('home')],
+    ['name' => 'Services', 'url' => url()->current()],
+]" />
+
 <section class="page-banner">
     <div class="page-banner-overlay"></div>
     <div class="container">
