@@ -9,6 +9,15 @@
     <form action="{{ isset($faq) ? route('admin.faqs.update',$faq->id) : route('admin.faqs.store') }}" method="POST">
         @csrf
         @if(isset($faq)) @method('PUT') @endif
+        <div class="form-group">
+            <label>Attach to Service <small style="color:#8496ad;font-weight:400">(optional — leave blank for a general/global FAQ)</small></label>
+            <select name="service_id" class="form-control">
+                <option value="">— General / Global FAQ —</option>
+                @foreach(($services ?? []) as $s)
+                    <option value="{{ $s->id }}" {{ (string) old('service_id', $faq->service_id ?? '') === (string) $s->id ? 'selected' : '' }}>{{ $s->title }}</option>
+                @endforeach
+            </select>
+        </div>
         <div class="form-row-2">
             <div class="form-group">
                 <label>Category (optional)</label>

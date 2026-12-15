@@ -65,6 +65,46 @@
                 </div>
                 @endif
 
+                @if(!empty($service->deliverables))
+                <div class="service-features-box">
+                    <h3>What You Get</h3>
+                    <ul class="service-features-list">
+                        @foreach($service->deliverables as $d)
+                        <li><i class="fas fa-box-open"></i> {{ $d }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
+
+                @if(!empty($service->tech_stack))
+                <div class="service-features-box">
+                    <h3>Technologies We Use</h3>
+                    <ul class="service-features-list">
+                        @foreach($service->tech_stack as $t)
+                        <li><i class="fas fa-code"></i> {{ $t }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
+
+                @if(!empty($service->exclusions))
+                <div class="service-features-box">
+                    <h3>What's Not Included</h3>
+                    <ul class="service-features-list">
+                        @foreach($service->exclusions as $x)
+                        <li><i class="fas fa-times-circle"></i> {{ $x }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
+
+                <div class="service-features-box">
+                    <h3>Serving Businesses Across Delhi NCR</h3>
+                    <p>We provide {{ $service->title }} for startups, small businesses and enterprises in
+                       Noida, Greater Noida, Delhi, Gurugram, Ghaziabad and across Delhi NCR — combining
+                       local market understanding with reliable, on-time delivery.</p>
+                </div>
+
                 @php $gallery = is_array($service->gallery) ? $service->gallery : []; @endphp
                 @if(!empty($gallery))
                 <div class="service-gallery">
@@ -100,4 +140,38 @@
         </div>
     </div>
 </section>
+
+@if($faqs->count() > 0)
+<section class="section faqs-section">
+    <div class="container">
+        <div class="faqs-header" style="text-align:center;max-width:640px;margin:0 auto 32px" data-aos="fade-up">
+            <span class="section-badge">FAQs</span>
+            <h2>Frequently Asked Questions</h2>
+            <p>Common questions about our {{ $service->title }} service.</p>
+        </div>
+        <div class="faqs-list" style="max-width:820px;margin:0 auto" data-aos="fade-up">
+            @foreach($faqs as $faq)
+            <div class="faq-item">
+                <button class="faq-question">
+                    {{ $faq->question }}
+                    <i class="fas fa-plus faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>{{ $faq->answer }}</p>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+<x-json-ld :data="[
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => $faqs->map(fn ($f) => [
+        '@type' => 'Question',
+        'name' => $f->question,
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f->answer],
+    ])->values()->all(),
+]" />
+@endif
 @endsection
