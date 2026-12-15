@@ -1,6 +1,8 @@
 @extends('frontend.layouts.app')
 @section('meta_title', $page->meta_title ?? 'Projects & Portfolio - JayVisionX')
 @section('meta_description', $page->meta_description ?? 'Explore our successful projects in website development, app development, digital marketing, and creative design.')
+@section('jvx_view', 'portfolio_view')
+@section('jvx_ref', 'list')
 @section('content')
 
 <x-breadcrumb-ld :items="[

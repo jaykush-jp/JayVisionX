@@ -35,7 +35,10 @@
             }
         } catch (e) {}
         // Google Tag Manager dataLayer event (use this as a GTM trigger)
-        try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'generate_lead', form: 'enquiry' }); } catch (e) {}
+        try {
+            if (window.jvxTrack) { window.jvxTrack('generate_lead', { form: 'enquiry' }); }
+            else { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'generate_lead', form: 'enquiry' }); }
+        } catch (e) {}
         // Meta Pixel Lead conversion
         try { if (typeof fbq === 'function') { fbq('track', 'Lead'); } } catch (e) {}
     })();

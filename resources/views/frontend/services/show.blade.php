@@ -2,6 +2,8 @@
 @section('meta_title', ($service->meta_title ?? $service->title) . ' - JayVisionX')
 @section('meta_description', $service->meta_description ?? $service->short_description)
 @section('og_image', $service->image_url)
+@section('jvx_view', 'service_view')
+@section('jvx_ref', $service->slug)
 @section('content')
 
 <x-breadcrumb-ld :items="[

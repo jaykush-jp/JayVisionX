@@ -153,7 +153,7 @@
     @endif
 </head>
 
-<body>
+<body data-jvx-view="@yield('jvx_view')" data-jvx-ref="@yield('jvx_ref')">
 
     <!-- Preloader -->
     <div id="jvx-preloader" class="jvx-preloader" aria-hidden="true">
@@ -526,6 +526,66 @@
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script src="{{ asset('js/app.js') }}?v={{ @filemtime(public_path('js/app.js')) ?: 1 }}"></script>
 
+    <!-- JayVisionX analytics events (dataLayer -> GTM -> GA4). No PII; respects consent; de-dupes. -->
+    <script>
+        (function () {
+            window.dataLayer = window.dataLayer || [];
+
+            // Tracking is on unless the visitor opted out, or a consent tool denied analytics.
+            function consentGranted() {
+                try { if (localStorage.getItem('jvx_analytics_optout') === '1') return false; } catch (e) {}
+                if (window.jvxConsentDenied === true) return false;
+                return true;
+            }
+            window.jvxOptOut = function () { try { localStorage.setItem('jvx_analytics_optout', '1'); } catch (e) {} };
+            window.jvxOptIn  = function () { try { localStorage.removeItem('jvx_analytics_optout'); } catch (e) {} };
+
+            var recent = {}; // drop identical events fired within a short window
+            function jvxTrack(event, params) {
+                if (!event || !consentGranted()) return;
+                params = params || {};
+                var key = event + '|' + (params.ref || '') + '|' + (params.location || '') + '|' + (params.source || '');
+                var now = Date.now();
+                if (recent[key] && (now - recent[key]) < 1200) return;
+                recent[key] = now;
+                var payload = { event: event };
+                for (var k in params) { if (Object.prototype.hasOwnProperty.call(params, k) && params[k] !== '' && params[k] != null) payload[k] = params[k]; }
+                try { window.dataLayer.push(payload); } catch (e) {}
+            }
+            window.jvxTrack = jvxTrack;
+
+            // A coarse section hint only — never the phone number or email address itself.
+            function locationOf(el) {
+                if (el.closest('#chatbot, .chatbot')) return 'chatbot';
+                if (el.closest('header, .site-header, .navbar, nav')) return 'header';
+                if (el.closest('footer, .site-footer')) return 'footer';
+                if (el.closest('.page-banner')) return 'banner';
+                return 'body';
+            }
+
+            // Contact-intent clicks (capture phase so it records before navigation).
+            document.addEventListener('click', function (e) {
+                var a = e.target.closest('a, button');
+                if (!a) return;
+                var href = (a.getAttribute('href') || '').toLowerCase();
+                if (href.indexOf('wa.me') > -1 || href.indexOf('api.whatsapp.com') > -1 ||
+                    a.classList.contains('btn-whatsapp') || a.classList.contains('btn-whatsapp-lg')) {
+                    jvxTrack('whatsapp_click', { location: locationOf(a) });
+                } else if (href.indexOf('tel:') === 0) {
+                    jvxTrack('phone_click', { location: locationOf(a) });
+                } else if (href.indexOf('mailto:') === 0) {
+                    jvxTrack('email_click', { location: locationOf(a) });
+                }
+            }, true);
+
+            // One-shot page-view events declared via <body data-jvx-view="...">.
+            document.addEventListener('DOMContentLoaded', function () {
+                var v = document.body.getAttribute('data-jvx-view');
+                if (v) jvxTrack(v, { ref: document.body.getAttribute('data-jvx-ref') || '' });
+            });
+        })();
+    </script>
+
     <!-- Support Chatbot -->
     <script>
         (function () {
@@ -687,6 +747,13 @@
                         if (quickActions) quickActions.remove();
                         leadForm.reset();
                         addMessage(data.reply || 'Thanks! Our team will get back to you.', 'bot');
+                        // Track only a confirmed, successful lead (no PII in the payload).
+                        if (data && data.ok === true && window.jvxTrack) {
+                            window.jvxTrack('chatbot_lead', { intent: currentIntent || 'general', source: 'chatbot' });
+                            if (currentIntent === 'quote') {
+                                window.jvxTrack('quote_request', { source: 'chatbot' });
+                            }
+                        }
                     })
                     .catch(function () {
                         closeLeadForm();
