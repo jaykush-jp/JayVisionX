@@ -21,8 +21,12 @@
                     <button class="toggle-btn {{ $b->is_active ? 'active' : 'inactive' }}" onclick="toggleStatus('{{ route('admin.blogs.toggle-status',$b->id) }}', this)">
                         {{ $b->is_active ? 'Active' : 'Inactive' }}
                     </button>
+                    @if($b->is_scheduled)<br><small class="badge badge-yes" style="background:#f59e0b;margin-top:4px;display:inline-block"><i class="fas fa-clock"></i> Scheduled</small>@endif
                 </td>
-                <td>{{ $b->created_at->format('M d, Y') }}</td>
+                <td>
+                    {{ $b->published_date->format('M d, Y') }}
+                    @if($b->is_scheduled)<br><small class="text-muted">{{ $b->published_at->format('g:i A') }}</small>@endif
+                </td>
                 <td class="actions-cell">
                     <a href="{{ route('admin.blogs.edit', $b->id) }}" class="btn-sm btn-edit"><i class="fas fa-edit"></i></a>
                     <a href="{{ route('blog.show', $b->slug) }}" target="_blank" class="btn-sm btn-view"><i class="fas fa-eye"></i></a>

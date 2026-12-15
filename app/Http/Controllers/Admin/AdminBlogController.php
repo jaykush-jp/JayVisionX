@@ -30,6 +30,7 @@ class AdminBlogController extends Controller
         ]);
         $data = $request->except(['thumbnail', '_token']);
         $data['slug'] = Str::slug($request->title);
+        $data['published_at'] = $request->filled('published_at') ? $request->published_at : null;
         if ($request->hasFile('thumbnail')) {
             $data['thumbnail'] = $request->file('thumbnail')->store('blogs', 'public');
         }
@@ -51,6 +52,7 @@ class AdminBlogController extends Controller
         ]);
         $data = $request->except(['thumbnail', '_token', '_method']);
         $data['slug'] = Str::slug($request->title);
+        $data['published_at'] = $request->filled('published_at') ? $request->published_at : null;
         if ($request->hasFile('thumbnail')) {
             if ($blog->thumbnail) Storage::disk('public')->delete($blog->thumbnail);
             $data['thumbnail'] = $request->file('thumbnail')->store('blogs', 'public');

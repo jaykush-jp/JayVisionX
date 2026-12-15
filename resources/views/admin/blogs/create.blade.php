@@ -82,6 +82,11 @@
             <textarea name="meta_description" class="form-control" rows="2">{{ old('meta_description', $blog->meta_description ?? '') }}</textarea>
         </div>
 
+        <div class="form-group">
+            <label>Publish Date &amp; Time <small style="color:#8496ad;font-weight:400">(optional — blank = publish now; a future time schedules the post)</small></label>
+            <input type="datetime-local" name="published_at" class="form-control" value="{{ old('published_at', isset($blog) && $blog->published_at ? $blog->published_at->format('Y-m-d\TH:i') : '') }}">
+        </div>
+
         <div class="form-row-2">
             <div class="form-check-group">
                 <label class="form-check-label">

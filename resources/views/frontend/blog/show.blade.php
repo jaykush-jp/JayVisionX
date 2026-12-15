@@ -19,7 +19,7 @@
         'image' => $blog->thumbnail_url,
         'author' => ['@type' => 'Person', 'name' => $blog->author ?: 'JayVisionX'],
         'publisher' => ['@type' => 'Organization', 'name' => 'JayVisionX', 'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')]],
-        'datePublished' => optional($blog->created_at)->toAtomString(),
+        'datePublished' => optional($blog->published_date)->toAtomString(),
         'dateModified' => optional($blog->updated_at)->toAtomString(),
         'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => url()->current()],
     ];
@@ -49,7 +49,7 @@
             <div class="blog-detail-main" data-aos="fade-right">
                 <div class="blog-detail-meta">
                     <span><i class="fas fa-user"></i> {{ $blog->author }}</span>
-                    <span><i class="fas fa-calendar"></i> {{ $blog->created_at->format('F d, Y') }}</span>
+                    <span><i class="fas fa-calendar"></i> {{ $blog->published_date->format('F d, Y') }}</span>
                     <span><i class="fas fa-clock"></i> {{ $blog->reading_time }} min read</span>
                     <span><i class="fas fa-eye"></i> {{ $blog->views }} views</span>
                 </div>

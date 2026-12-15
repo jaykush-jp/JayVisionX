@@ -17,7 +17,7 @@ class BlogController extends Controller
 
     public function show($slug)
     {
-        $blog    = Blog::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $blog    = Blog::active()->where('slug', $slug)->firstOrFail();
         $blog->increment('views');
         $related = Blog::active()->where('id', '!=', $blog->id)->take(3)->get();
         return view('frontend.blog.show', compact('blog', 'related'));

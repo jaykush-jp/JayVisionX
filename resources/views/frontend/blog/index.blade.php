@@ -37,7 +37,7 @@
                 <div class="blog-card-body">
                     <div class="blog-meta">
                         <span><i class="fas fa-user"></i> {{ $blog->author }}</span>
-                        <span><i class="fas fa-calendar"></i> {{ $blog->created_at->format('M d, Y') }}</span>
+                        <span><i class="fas fa-calendar"></i> {{ $blog->published_date->format('M d, Y') }}</span>
                         <span><i class="fas fa-clock"></i> {{ $blog->reading_time }} min read</span>
                     </div>
                     <h3><a href="{{ route('blog.show', $blog->slug) }}">{{ $blog->title }}</a></h3>

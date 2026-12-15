@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="JayVisionX blog article">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a5baa"/>
+      <stop offset="1" stop-color="#15c6ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g fill="#ffffff" opacity="0.92" transform="translate(400 185)">
+    <rect x="-70" y="-52" width="140" height="104" rx="12" fill="#ffffff" opacity="0.14"/>
+    <rect x="-44" y="-30" width="88" height="9" rx="4.5"/>
+    <rect x="-44" y="-12" width="70" height="7" rx="3.5" opacity="0.8"/>
+    <rect x="-44" y="2" width="78" height="7" rx="3.5" opacity="0.8"/>
+    <rect x="-44" y="16" width="52" height="7" rx="3.5" opacity="0.65"/>
+  </g>
+  <text x="400" y="300" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" text-anchor="middle" letter-spacing="0.5">JayVisionX</text>
+  <text x="400" y="335" fill="#eaf4ff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" text-anchor="middle" opacity="0.9">Digital Growth &amp; Technology Blog</text>
+</svg>
