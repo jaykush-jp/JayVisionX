@@ -4710,3 +4710,30 @@ ul {
   color: var(--text-muted);
   margin-top: 10px;
 }
+
+/* ===== Blog Table of Contents ===== */
+.blog-toc-card .blog-toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.blog-toc-card .blog-toc-list li.toc-sub { padding-left: 16px; }
+.blog-toc-card .blog-toc-list a {
+  display: block;
+  color: var(--text-body);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-decoration: none;
+  border-left: 2px solid var(--border);
+  padding-left: 12px;
+  transition: var(--transition);
+}
+.blog-toc-card .blog-toc-list a:hover {
+  color: var(--primary);
+  border-left-color: var(--primary);
+}
+.blog-detail-content h2,
+.blog-detail-content h3 { scroll-margin-top: 90px; }

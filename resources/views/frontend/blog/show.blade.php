@@ -50,6 +50,7 @@
                 <div class="blog-detail-meta">
                     <span><i class="fas fa-user"></i> {{ $blog->author }}</span>
                     <span><i class="fas fa-calendar"></i> {{ $blog->created_at->format('F d, Y') }}</span>
+                    <span><i class="fas fa-clock"></i> {{ $blog->reading_time }} min read</span>
                     <span><i class="fas fa-eye"></i> {{ $blog->views }} views</span>
                 </div>
                 @if($blog->thumbnail)
@@ -76,6 +77,9 @@
             </div>
 
             <div class="blog-detail-sidebar" data-aos="fade-left" data-aos-delay="150">
+                <div class="sidebar-card blog-toc-card" id="blog-toc" style="display:none">
+                    <h4>On This Page</h4>
+                </div>
                 <div class="sidebar-card cta-sidebar">
                     <h3>Need Digital Marketing Help?</h3>
                     <p>Get a free consultation with our experts today.</p>
@@ -103,4 +107,30 @@
         </div>
     </div>
 </section>
+@endsection
+
+@section('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var content = document.querySelector('.blog-detail-content');
+    var tocBox = document.getElementById('blog-toc');
+    if (!content || !tocBox) return;
+    var heads = content.querySelectorAll('h2, h3');
+    if (heads.length < 2) return;
+    var ul = document.createElement('ul');
+    ul.className = 'blog-toc-list';
+    heads.forEach(function (h, i) {
+        if (!h.id) { h.id = 'section-' + (i + 1); }
+        var li = document.createElement('li');
+        if (h.tagName.toLowerCase() === 'h3') { li.className = 'toc-sub'; }
+        var a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = h.textContent;
+        li.appendChild(a);
+        ul.appendChild(li);
+    });
+    tocBox.appendChild(ul);
+    tocBox.style.display = 'block';
+});
+</script>
 @endsection

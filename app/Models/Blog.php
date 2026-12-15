@@ -30,4 +30,12 @@ class Blog extends Model
     {
         return $this->thumbnail ? asset('storage/' . $this->thumbnail) : asset('images/blog-default.jpg');
     }
+
+    /** Estimated read time in minutes (~200 words/min), at least 1. */
+    public function getReadingTimeAttribute(): int
+    {
+        $words = str_word_count(strip_tags((string) $this->content));
+
+        return max(1, (int) ceil($words / 200));
+    }
 }

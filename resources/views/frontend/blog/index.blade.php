@@ -38,7 +38,7 @@
                     <div class="blog-meta">
                         <span><i class="fas fa-user"></i> {{ $blog->author }}</span>
                         <span><i class="fas fa-calendar"></i> {{ $blog->created_at->format('M d, Y') }}</span>
-                        <span><i class="fas fa-eye"></i> {{ $blog->views }} views</span>
+                        <span><i class="fas fa-clock"></i> {{ $blog->reading_time }} min read</span>
                     </div>
                     <h3><a href="{{ route('blog.show', $blog->slug) }}">{{ $blog->title }}</a></h3>
                     <p>{{ Str::limit($blog->excerpt, 150) }}</p>
