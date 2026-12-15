@@ -260,6 +260,11 @@
                             </div>
                         </div>
                     </li>
+                    @if(\App\Models\Industry::active()->exists())
+                    <li class="nav-item {{ request()->routeIs('industries*') ? 'active' : '' }}">
+                        <a href="{{ route('industries') }}" class="nav-link">Industries</a>
+                    </li>
+                    @endif
                     <li class="nav-item {{ request()->routeIs('projects*') ? 'active' : '' }}">
                         <a href="{{ route('projects') }}" class="nav-link">Projects</a>
                     </li>

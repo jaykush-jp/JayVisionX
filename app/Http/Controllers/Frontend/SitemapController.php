@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
+use App\Models\Industry;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\Service;
@@ -51,9 +52,18 @@ class SitemapController extends Controller
         $urls[] = ['loc' => route('privacy'),  'lastmod' => null];
         $urls[] = ['loc' => route('terms'),    'lastmod' => null];
 
+        // Industries index + pages (only when at least one is published, so
+        // an empty listing page is never advertised to crawlers).
+        if (Industry::where('is_active', true)->exists()) {
+            $urls[] = ['loc' => route('industries'), 'lastmod' => $this->latestActive(Industry::class)];
+        }
+
         // Published dynamic content (active() excludes drafts/unpublished).
         foreach (Service::active()->get(['slug', 'updated_at']) as $s) {
             $urls[] = ['loc' => route('services.show', $s->slug), 'lastmod' => $s->updated_at];
+        }
+        foreach (Industry::active()->get(['slug', 'updated_at']) as $in) {
+            $urls[] = ['loc' => route('industries.show', $in->slug), 'lastmod' => $in->updated_at];
         }
         foreach (Project::active()->get(['slug', 'updated_at']) as $p) {
             $urls[] = ['loc' => route('projects.show', $p->slug), 'lastmod' => $p->updated_at];
