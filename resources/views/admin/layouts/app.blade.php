@@ -119,6 +119,9 @@
         </a>
 
         <div class="nav-section-label">Settings</div>
+        <a href="{{ route('admin.seo.index') }}" class="sidebar-link {{ request()->routeIs('admin.seo*') ? 'active' : '' }}">
+            <i class="fas fa-magnifying-glass-chart"></i> <span>SEO Management</span>
+        </a>
         <a href="{{ route('admin.settings.index') }}" class="sidebar-link {{ request()->routeIs('admin.settings*') ? 'active' : '' }}">
             <i class="fas fa-sliders-h"></i> <span>Website Settings</span>
         </a>

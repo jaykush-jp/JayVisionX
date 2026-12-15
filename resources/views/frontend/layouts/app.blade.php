@@ -44,31 +44,54 @@
 
     <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('images/favicon/favicon-512.png') }}?v=10">
 
-    <!-- SEO Meta Tags -->
-    <title>@yield('meta_title', \App\Models\Setting::get('meta_title', 'JayVisionX — Digital Growth & Technology Company'))</title>
-    <meta name="description" content="@yield('meta_description', \App\Models\Setting::get('meta_description', 'JayVisionX is a top Digital Growth & Technology Company in Delhi NCR offering SEO, Google Ads, Meta Ads, Social Media Marketing, Website Development, App Development & more.'))">
-    <meta name="keywords" content="@yield('meta_keywords', \App\Models\Setting::get('meta_keywords', 'Digital Growth & Technology Company Delhi NCR, Website Development, SEO Services'))">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="{{ url()->current() }}">
-
-    <!-- Open Graph -->
-    <meta property="og:title" content="@yield('meta_title', \App\Models\Setting::get('meta_title'))">
-    <meta property="og:description" content="@yield('meta_description', \App\Models\Setting::get('meta_description'))">
+    <!-- SEO Meta Tags (per-page admin override → view section → global default) -->
     @php
+        $seo = \App\Models\PageSeo::resolveForCurrent();
+        $seoViewTitle = trim(View::yieldContent('meta_title'));
+        $seoViewDesc  = trim(View::yieldContent('meta_description'));
+        $seoViewOgImg = trim(View::yieldContent('og_image'));
+
         $ogImageDefault = \App\Models\Setting::get('site_logo')
             ? asset('storage/' . \App\Models\Setting::get('site_logo'))
             : asset('images/logo.png');
+
+        $seoTitle     = ($seo && $seo->meta_title) ? $seo->meta_title : ($seoViewTitle ?: \App\Models\Setting::get('meta_title', 'JayVisionX — Digital Growth & Technology Company'));
+        $seoDesc      = ($seo && $seo->meta_description) ? $seo->meta_description : ($seoViewDesc ?: \App\Models\Setting::get('meta_description', 'JayVisionX is a top Digital Growth & Technology Company in Delhi NCR offering SEO, Google Ads, Meta Ads, Social Media Marketing, Website Development, App Development & more.'));
+        $seoKeywords  = trim(View::yieldContent('meta_keywords')) ?: \App\Models\Setting::get('meta_keywords', 'Digital Growth & Technology Company Delhi NCR, Website Development, SEO Services');
+        $seoCanonical = ($seo && $seo->canonical_url) ? $seo->canonical_url : url()->current();
+        $seoRobots    = $seo ? $seo->robotsContent() : 'index, follow';
+        $seoOgTitle   = ($seo && $seo->og_title) ? $seo->og_title : $seoTitle;
+        $seoOgDesc    = ($seo && $seo->og_description) ? $seo->og_description : $seoDesc;
+        $seoOgImage   = ($seo && $seo->og_image) ? $seo->og_image : ($seoViewOgImg ?: $ogImageDefault);
+        $seoTwitter   = ($seo && $seo->twitter_card) ? $seo->twitter_card : 'summary_large_image';
+
+        // Decode any pre-stored entities so the Blade {{ }} below escapes exactly
+        // once (prevents &amp; → &amp;amp; double-encoding from legacy values).
+        $seoTitle    = html_entity_decode((string) $seoTitle, ENT_QUOTES, 'UTF-8');
+        $seoDesc     = html_entity_decode((string) $seoDesc, ENT_QUOTES, 'UTF-8');
+        $seoKeywords = html_entity_decode((string) $seoKeywords, ENT_QUOTES, 'UTF-8');
+        $seoOgTitle  = html_entity_decode((string) $seoOgTitle, ENT_QUOTES, 'UTF-8');
+        $seoOgDesc   = html_entity_decode((string) $seoOgDesc, ENT_QUOTES, 'UTF-8');
     @endphp
-    <meta property="og:image" content="@yield('og_image', $ogImageDefault)">
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDesc }}">
+    <meta name="keywords" content="{{ $seoKeywords }}">
+    <meta name="robots" content="{{ $seoRobots }}">
+    <link rel="canonical" href="{{ $seoCanonical }}">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{ $seoOgTitle }}">
+    <meta property="og:description" content="{{ $seoOgDesc }}">
+    <meta property="og:image" content="{{ $seoOgImage }}">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="JayVisionX">
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('meta_title', \App\Models\Setting::get('meta_title'))">
-    <meta name="twitter:description" content="@yield('meta_description', \App\Models\Setting::get('meta_description'))">
-    <meta name="twitter:image" content="@yield('og_image', $ogImageDefault)">
+    <meta name="twitter:card" content="{{ $seoTwitter }}">
+    <meta name="twitter:title" content="{{ $seoOgTitle }}">
+    <meta name="twitter:description" content="{{ $seoOgDesc }}">
+    <meta name="twitter:image" content="{{ $seoOgImage }}">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon"
@@ -121,6 +144,11 @@
         ]
     }
     </script>
+
+    @if ($seo && $seo->structured_data)
+    <!-- Page-specific structured data -->
+    <script type="application/ld+json">{!! $seo->structured_data !!}</script>
+    @endif
 </head>
 
 <body>

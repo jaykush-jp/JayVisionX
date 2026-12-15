@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\AdminProjectController;
 use App\Http\Controllers\Admin\AdminBlogController;
 use App\Http\Controllers\Admin\AdminTestimonialController;
 use App\Http\Controllers\Admin\AdminFaqController;
+use App\Http\Controllers\Admin\AdminSeoController;
 use App\Http\Controllers\Admin\AdminContactController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminPageController;
@@ -149,6 +150,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // FAQs
         Route::resource('faqs', AdminFaqController::class)->except('show');
+
+        // SEO Management (per-page meta, canonical, robots, social, schema)
+        Route::resource('seo', AdminSeoController::class)->except('show');
 
         // AI Support — Knowledge Base & Pricing
         Route::resource('knowledge', AdminKnowledgeController::class)->except('show');
