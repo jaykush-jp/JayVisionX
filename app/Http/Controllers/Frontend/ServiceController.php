@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Faq;
+use App\Models\Industry;
 use App\Models\Service;
 use App\Models\Page;
 
@@ -24,6 +25,7 @@ class ServiceController extends Controller
         $packages = $service->packages()->active()->get();
         // So the pricing-card CTA can pre-fill the contact form with this service.
         $packages->each(fn ($p) => $p->setRelation('service', $service));
-        return view('frontend.services.show', compact('service', 'related', 'faqs', 'packages'));
+        $industries = Industry::active()->take(6)->get();
+        return view('frontend.services.show', compact('service', 'related', 'faqs', 'packages', 'industries'));
     }
 }

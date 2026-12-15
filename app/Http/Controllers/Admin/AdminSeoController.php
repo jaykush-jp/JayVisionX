@@ -81,7 +81,14 @@ class AdminSeoController extends Controller
             'og_description'     => ['nullable', 'string', 'max:500'],
             'og_image'           => ['nullable', 'url', 'max:255'],
             'twitter_card'       => ['required', Rule::in(['summary', 'summary_large_image'])],
-            'structured_data'    => ['nullable', 'string'],
+            'structured_data'    => ['nullable', 'string', function ($attribute, $value, $fail) {
+                if (filled($value)) {
+                    json_decode($value);
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        $fail('Structured data must be valid JSON-LD. ' . json_last_error_msg() . '.');
+                    }
+                }
+            }],
         ]);
 
         // Checkboxes: present = true, absent = false.

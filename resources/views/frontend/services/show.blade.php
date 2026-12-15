@@ -160,6 +160,26 @@
 </section>
 @endif
 
+@if($industries->count() > 0)
+<section class="section">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <span class="section-badge">Industries</span>
+            <h2 class="section-title">Industries We Serve</h2>
+            <p class="section-subtitle">We deliver {{ $service->title }} tailored to the needs of businesses across these sectors.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:820px;margin:0 auto" data-aos="fade-up">
+            @foreach($industries as $ind)
+                <a href="{{ route('industries.show', $ind->slug) }}" class="btn btn-outline-primary">
+                    @if($ind->icon)<i class="{{ $ind->icon }}"></i> @endif{{ $ind->name }}
+                </a>
+            @endforeach
+            <a href="{{ route('industries') }}" class="btn btn-primary">View all industries</a>
+        </div>
+    </div>
+</section>
+@endif
+
 @if($faqs->count() > 0)
 <section class="section faqs-section">
     <div class="container">

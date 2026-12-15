@@ -68,12 +68,49 @@ class AdminRedirectController extends Controller
             'from_path.unique'      => 'A redirect for this path already exists.',
         ]);
 
-        // Guard against an obvious self-redirect loop.
-        $toPath = Redirect::normalizePath(parse_url($validated['to_url'], PHP_URL_PATH) ?? $validated['to_url']);
-        if (! str_contains($validated['to_url'], '://') && $toPath === $validated['from_path']) {
-            throw ValidationException::withMessages([
-                'to_url' => 'The destination cannot be the same as the "from" path.',
-            ]);
+        // Loop/chain guards (only for same-site targets; external https:// targets can't loop here).
+        if (! str_contains($validated['to_url'], '://')) {
+            $toPath = Redirect::normalizePath(parse_url($validated['to_url'], PHP_URL_PATH) ?? $validated['to_url']);
+
+            // 1) Direct self-loop: /a -> /a.
+            if ($toPath === $validated['from_path']) {
+                throw ValidationException::withMessages([
+                    'to_url' => 'The destination cannot be the same as the "from" path.',
+                ]);
+            }
+
+            // 2) Chain/cycle: the destination is itself an active redirect source
+            //    (e.g. /a -> /b while /b -> /c), which would bounce visitors
+            //    through multiple hops or into a loop. Point straight to the
+            //    final URL instead.
+            $targetIsSource = Redirect::where('is_active', true)
+                ->where('from_path', $toPath)
+                ->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))
+                ->exists();
+            if ($targetIsSource) {
+                throw ValidationException::withMessages([
+                    'to_url' => 'The destination "' . $toPath . '" is itself redirected elsewhere, which would create a redirect chain or loop. Point this straight to the final URL.',
+                ]);
+            }
+
+            // 3) Upstream chain: another active redirect already points AT this
+            //    new source (e.g. /x -> /a exists while we add /a -> /b), which
+            //    would make /x hop twice. Compared path-normalized in PHP so a
+            //    target stored with/without a trailing slash still matches.
+            $sourceIsTarget = Redirect::where('is_active', true)
+                ->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))
+                ->get(['to_url'])
+                ->contains(function ($r) use ($validated) {
+                    if (str_contains((string) $r->to_url, '://')) {
+                        return false;
+                    }
+                    return Redirect::normalizePath(parse_url($r->to_url, PHP_URL_PATH) ?? $r->to_url) === $validated['from_path'];
+                });
+            if ($sourceIsTarget) {
+                throw ValidationException::withMessages([
+                    'from_path' => 'Another active redirect already points to "' . $validated['from_path'] . '", so redirecting it again would create a chain. Update that rule to point at the final URL instead.',
+                ]);
+            }
         }
 
         $validated['is_active'] = $request->boolean('is_active');
