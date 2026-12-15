@@ -141,6 +141,23 @@
     </div>
 </section>
 
+@if($packages->count() > 0)
+<section class="section" style="background:var(--light-bg)">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <span class="section-badge">Pricing</span>
+            <h2 class="section-title">{{ $service->title }} Packages</h2>
+            <p class="section-subtitle">Transparent, flexible plans. Need something custom? Just ask for a tailored quote.</p>
+        </div>
+        <div class="pricing-grid">
+            @foreach($packages as $pkg)
+                <x-pricing-card :package="$pkg" />
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
 @if($faqs->count() > 0)
 <section class="section faqs-section">
     <div class="container">

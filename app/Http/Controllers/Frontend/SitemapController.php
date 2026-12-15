@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
 use App\Models\Industry;
+use App\Models\Package;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\Service;
@@ -51,6 +52,11 @@ class SitemapController extends Controller
         $urls[] = ['loc' => route('contact'),  'lastmod' => $this->pageDate('contact')];
         $urls[] = ['loc' => route('privacy'),  'lastmod' => null];
         $urls[] = ['loc' => route('terms'),    'lastmod' => null];
+
+        // Pricing page (only when at least one active package exists).
+        if (Package::where('is_active', true)->exists()) {
+            $urls[] = ['loc' => route('pricing'), 'lastmod' => $this->latestActive(Package::class)];
+        }
 
         // Industries index + pages (only when at least one is published, so
         // an empty listing page is never advertised to crawlers).
