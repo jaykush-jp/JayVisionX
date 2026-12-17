@@ -20,11 +20,28 @@ class MetaGraphService
 {
     private ?OauthToken $token;
     private string $graph;
+    private ?string $lastError = null;
 
     public function __construct()
     {
         $this->token = OauthToken::where('provider', 'meta')->first();
         $this->graph = 'https://graph.facebook.com/' . (Credential::get('meta.graph_version') ?: 'v21.0');
+    }
+
+    /** The exact Graph API error from the most recent failed call, if any. */
+    public function lastError(): ?string
+    {
+        return $this->lastError;
+    }
+
+    /** Record & log a failed Graph response, then return null for the caller. */
+    private function fail(string $context, \Illuminate\Http\Client\Response $res): null
+    {
+        $message = $res->json('error.message') ?: trim($res->body());
+        $this->lastError = $message !== '' ? $message : null;
+        Log::warning("Meta {$context} failed: " . ($res->body() !== '' ? $res->body() : '(empty response)'));
+
+        return null;
     }
 
     public function isConfigured(): bool
@@ -154,7 +171,7 @@ class MetaGraphService
                 ]);
             }
 
-            return $res->successful() ? ($res->json('id') ?? 'ok') : null;
+            return $res->successful() ? ($res->json('id') ?? 'ok') : $this->fail('FB page post', $res);
         } catch (\Throwable $e) {
             Log::warning('Meta createFacebookPost failed: ' . $e->getMessage());
             return null;
@@ -200,7 +217,7 @@ class MetaGraphService
             ]);
             $creationId = $container->json('id');
             if (! $creationId) {
-                return null;
+                return $this->fail('IG media container', $container);
             }
 
             $publish = Http::post("{$this->graph}/{$igId}/media_publish", [
@@ -208,7 +225,7 @@ class MetaGraphService
                 'access_token' => $token,
             ]);
 
-            return $publish->successful() ? ($publish->json('id') ?? 'ok') : null;
+            return $publish->successful() ? ($publish->json('id') ?? 'ok') : $this->fail('IG media publish', $publish);
         } catch (\Throwable $e) {
             Log::warning('Meta createInstagramPost failed: ' . $e->getMessage());
             return null;
@@ -244,8 +261,7 @@ class MetaGraphService
             ]);
             $creationId = $container->json('id');
             if (! $creationId) {
-                Log::warning('Meta IG reel container failed: ' . $container->body());
-                return null;
+                return $this->fail('IG reel container', $container);
             }
 
             if (! $this->waitForContainer($creationId, $token)) {
@@ -257,7 +273,7 @@ class MetaGraphService
                 'access_token' => $token,
             ]);
 
-            return $publish->successful() ? ($publish->json('id') ?? 'ok') : null;
+            return $publish->successful() ? ($publish->json('id') ?? 'ok') : $this->fail('IG reel publish', $publish);
         } catch (\Throwable $e) {
             Log::warning('Meta createInstagramReel failed: ' . $e->getMessage());
             return null;
@@ -317,8 +333,7 @@ class MetaGraphService
             $videoId   = $start->json('video_id');
             $uploadUrl = $start->json('upload_url');
             if (! $videoId || ! $uploadUrl) {
-                Log::warning('Meta FB reel start failed: ' . $start->body());
-                return null;
+                return $this->fail('FB reel start', $start);
             }
 
             // 2) Upload the video from its public URL.
@@ -327,8 +342,7 @@ class MetaGraphService
                 'file_url'      => $videoUrl,
             ])->post($uploadUrl);
             if (! $upload->successful()) {
-                Log::warning('Meta FB reel upload failed: ' . $upload->body());
-                return null;
+                return $this->fail('FB reel upload', $upload);
             }
 
             // 3) Finish & publish.
@@ -340,7 +354,7 @@ class MetaGraphService
                 'access_token' => $pageToken,
             ]);
 
-            return $finish->successful() ? $videoId : null;
+            return $finish->successful() ? $videoId : $this->fail('FB reel finish', $finish);
         } catch (\Throwable $e) {
             Log::warning('Meta createFacebookReel failed: ' . $e->getMessage());
             return null;
