@@ -233,13 +233,14 @@
         </div>
 
         <div class="sp-field" id="spImageField">
-            <label>Image</label>
+            <label>Image(s)</label>
             <div class="sp-drop">
                 <i class="fas fa-cloud-upload-alt"></i>
-                <p>Click to upload an image <small>(Instagram requires one)</small></p>
-                <input type="file" id="spImage" name="image" accept="image/*">
+                <p>Click to upload image(s) <small>(Instagram requires one · pick several to post in bulk)</small></p>
+                <input type="file" id="spImage" name="images[]" accept="image/*" multiple>
             </div>
-            <div class="sp-thumb" id="spThumb"><img id="spThumbImg" alt="preview"></div>
+            <div class="sp-thumb" id="spThumb"></div>
+            <span class="sp-hint" id="spMultiHint" style="display:none"><i class="fas fa-layer-group"></i> Each image becomes its own post — same caption, hashtags &amp; platforms.</span>
         </div>
 
         <div class="sp-field" id="spVideoField" style="display:none">
@@ -268,8 +269,8 @@
         </div>
 
         <div class="sp-field">
-            <label><i class="fas fa-clock"></i> Schedule for (optional)</label>
-            <input type="datetime-local" name="scheduled_at" class="sp-input">
+            <label><i class="fas fa-clock"></i> Schedule for <small style="text-transform:none;color:#8496ad">(IST — leave empty to publish/draft now)</small></label>
+            <input type="datetime-local" name="scheduled_at" class="sp-input" value="{{ old('scheduled_at') }}">
         </div>
 
         <div class="sp-actions">
@@ -347,7 +348,7 @@
                 </div>
                 <p>{{ Str::limit($p->body, 70) }}</p>
                 @if($p->location)<p style="font-size:.7rem;color:#8496ad"><i class="fas fa-map-marker-alt"></i> {{ Str::limit($p->location, 24) }}</p>@endif
-                @if($p->scheduled_at)<p style="font-size:.7rem;color:#8496ad"><i class="fas fa-clock"></i> {{ $p->scheduled_at->format('d M, h:i A') }}</p>@endif
+                @if($p->scheduled_at)<p style="font-size:.7rem;color:#8496ad"><i class="fas fa-clock"></i> {{ $p->scheduled_at_local }}</p>@endif
                 @if($p->error)<p style="color:#c0392b;font-size:.68rem" title="{{ $p->error }}">{{ Str::limit($p->error, 46) }}</p>@endif
                 <div class="sp-post-foot">
                     <span class="sp-status {{ $p->status }}">{{ $p->status }}</span>
@@ -484,19 +485,36 @@
         insertAtCursor(body, styled);
     });
 
-    // image preview
+    // image preview (supports multiple — each becomes its own post)
     if (img) img.addEventListener('change', function () {
-        var f = this.files && this.files[0];
-        var thumb = document.getElementById('spThumb'), timg = document.getElementById('spThumbImg');
-        if (f) {
+        var files = Array.prototype.slice.call(this.files || []);
+        var thumb = document.getElementById('spThumb');
+        var multiHint = document.getElementById('spMultiHint');
+        thumb.innerHTML = '';
+        if (!files.length) {
+            media.style.backgroundImage = ''; hasImg = false; syncPhone();
+            thumb.classList.remove('show');
+            if (multiHint) multiHint.style.display = 'none';
+            return;
+        }
+        files.forEach(function (f, idx) {
             var r = new FileReader();
             r.onload = function (e) {
-                media.style.backgroundImage = 'url(' + e.target.result + ')';
-                hasImg = true; syncPhone();
-                timg.src = e.target.result; thumb.classList.add('show');
+                if (idx === 0) { media.style.backgroundImage = 'url(' + e.target.result + ')'; hasImg = true; syncPhone(); }
+                var im = document.createElement('img');
+                im.src = e.target.result;
+                im.alt = 'preview';
+                im.style.maxHeight = '84px';
+                im.style.marginRight = '8px';
+                im.style.marginBottom = '8px';
+                im.style.borderRadius = '8px';
+                im.style.border = '1px solid #e6ecf5';
+                thumb.appendChild(im);
             };
             r.readAsDataURL(f);
-        } else { media.style.backgroundImage = ''; hasImg = false; syncPhone(); thumb.classList.remove('show'); }
+        });
+        thumb.classList.add('show');
+        if (multiHint) multiHint.style.display = files.length > 1 ? 'block' : 'none';
     });
 
     // video (reel) preview

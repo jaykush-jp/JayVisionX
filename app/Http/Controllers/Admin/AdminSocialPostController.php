@@ -9,6 +9,7 @@ use App\Services\GoogleBusinessProfileService;
 use App\Services\LinkedInService;
 use App\Services\MetaGraphService;
 use App\Services\SocialPublisher;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -36,13 +37,16 @@ class AdminSocialPostController extends Controller
             'platforms'    => 'required|array|min:1',
             'platforms.*'  => 'in:google,facebook,instagram,linkedin',
             'post_type'    => 'nullable|in:post,reel',
-            'image'        => 'nullable|image|mimes:png,jpg,jpeg,webp|max:4096',
+            'images'       => 'nullable|array|max:10',
+            'images.*'     => 'image|mimes:png,jpg,jpeg,webp|max:4096',
             'video'        => 'nullable|file|mimes:mp4,mov,m4v|max:204800', // 200 MB
             'scheduled_at' => 'nullable|date',
             'action'       => 'required|in:draft,publish,schedule',
         ], [
-            'video.mimes' => 'Reel video must be an MP4 or MOV file.',
-            'video.max'   => 'Reel video must be 200 MB or smaller.',
+            'images.max'   => 'You can upload up to 10 images at once.',
+            'images.*.image' => 'Each file must be an image (PNG, JPG or WebP).',
+            'video.mimes'  => 'Reel video must be an MP4 or MOV file.',
+            'video.max'    => 'Reel video must be 200 MB or smaller.',
         ]);
 
         $postType = ($data['post_type'] ?? 'post') === 'reel' ? 'reel' : 'post';
@@ -54,12 +58,21 @@ class AdminSocialPostController extends Controller
             ]);
         }
 
-        $imagePath = null;
-        $videoPath = null;
-        if ($postType === 'reel') {
-            $videoPath = $request->file('video')->store('social', 'public');
-        } elseif ($request->hasFile('image')) {
-            $imagePath = ImageUploader::store($request->file('image'), 'social');
+        // Scheduling needs a real, future time. The picker is in IST; store it as UTC.
+        $scheduledAt = null;
+        if ($data['action'] === 'schedule') {
+            if (empty($data['scheduled_at'])) {
+                return back()->withInput()->withErrors([
+                    'scheduled_at' => 'Please choose a date & time to schedule the post.',
+                ]);
+            }
+            $when = Carbon::parse($data['scheduled_at'], SocialPost::TIMEZONE);
+            if ($when->isPast()) {
+                return back()->withInput()->withErrors([
+                    'scheduled_at' => 'Scheduled time must be in the future (times are in IST).',
+                ]);
+            }
+            $scheduledAt = $when->clone()->utc();
         }
 
         $status = match ($data['action']) {
@@ -68,28 +81,57 @@ class AdminSocialPostController extends Controller
             default    => 'draft',
         };
 
-        $post = SocialPost::create([
+        // A Reel is one video → one post. A Post can carry several images, and
+        // each image becomes its own post so they can be bulk-published/scheduled.
+        $posts = [];
+        if ($postType === 'reel') {
+            $videoPath = $request->file('video')->store('social', 'public');
+            $posts[] = $this->createPost($data, $postType, null, $videoPath, $status, $scheduledAt);
+        } else {
+            $images = $request->file('images', []);
+            if (empty($images)) {
+                $posts[] = $this->createPost($data, $postType, null, null, $status, $scheduledAt);
+            } else {
+                foreach ($images as $image) {
+                    $imagePath = ImageUploader::store($image, 'social');
+                    $posts[] = $this->createPost($data, $postType, $imagePath, null, $status, $scheduledAt);
+                }
+            }
+        }
+
+        if ($data['action'] === 'publish') {
+            $publisher = app(SocialPublisher::class);
+            foreach ($posts as $post) {
+                $publisher->publish($post);
+            }
+        }
+
+        $count = count($posts);
+        $many  = $count > 1;
+
+        return redirect()->route('admin.posts.index')->with('success', match ($data['action']) {
+            'schedule' => $many ? "{$count} posts scheduled." : 'Post scheduled.',
+            'publish'  => ($many ? "{$count} posts — publish attempted" : 'Publish attempted')
+                            . ' — check each channel\'s status below.',
+            default    => $many ? "{$count} drafts saved." : 'Post saved as draft.',
+        });
+    }
+
+    /** Create one SocialPost row with the shared caption/platform settings. */
+    private function createPost(array $data, string $postType, ?string $image, ?string $video, string $status, ?Carbon $scheduledAt): SocialPost
+    {
+        return SocialPost::create([
             'body'         => $data['body'],
             'hashtags'     => $this->normaliseHashtags($data['hashtags'] ?? null),
             'location'     => $data['location'] ?? null,
             'post_type'    => $postType,
-            'image'        => $imagePath,
-            'video'        => $videoPath,
+            'image'        => $image,
+            'video'        => $video,
             'platforms'    => $data['platforms'],
-            'scheduled_at' => $data['action'] === 'schedule' ? $data['scheduled_at'] : null,
+            'scheduled_at' => $scheduledAt,
             'status'       => $status === 'published' ? 'draft' : $status, // flipped to published only if a channel accepts it
             'created_by'   => session('admin_email'),
         ]);
-
-        if ($data['action'] === 'publish') {
-            app(SocialPublisher::class)->publish($post);
-        }
-
-        return redirect()->route('admin.posts.index')->with('success', match ($data['action']) {
-            'schedule' => 'Post scheduled.',
-            'publish'  => 'Publish attempted — check each channel\'s status below.',
-            default    => 'Post saved as draft.',
-        });
     }
 
     public function publishNow($id, SocialPublisher $publisher)

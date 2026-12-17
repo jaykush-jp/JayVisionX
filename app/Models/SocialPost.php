@@ -119,4 +119,18 @@ class SocialPost extends Model
         'instagram' => 'Instagram',
         'linkedin'  => 'LinkedIn',
     ];
+
+    /**
+     * Business timezone for scheduling. The app runs in UTC, so times the admin
+     * picks (in IST) are converted to UTC on save and back to IST for display.
+     */
+    public const TIMEZONE = 'Asia/Kolkata';
+
+    /** Scheduled time shown in the business timezone (IST), e.g. "17 Dec, 02:00 PM". */
+    public function getScheduledAtLocalAttribute(): ?string
+    {
+        return $this->scheduled_at
+            ? $this->scheduled_at->copy()->timezone(self::TIMEZONE)->format('d M, h:i A') . ' IST'
+            : null;
+    }
 }
