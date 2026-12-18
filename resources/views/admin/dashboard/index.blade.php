@@ -5,40 +5,35 @@
 <div class="dashboard-grid">
     <!-- Stats -->
     <div class="stats-row">
-        <div class="stat-card blue">
-            <div class="stat-icon"><i class="fas fa-cogs"></i></div>
+        <a href="{{ route('admin.services.index') }}" class="stat-card blue">
+            <div class="stat-top"><div class="stat-icon"><i class="fas fa-cogs"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
             <div class="stat-info"><span class="stat-num">{{ $stats['services'] }}</span><span class="stat-label">Services</span></div>
-            <a href="{{ route('admin.services.index') }}" class="stat-link">Manage <i class="fas fa-arrow-right"></i></a>
-        </div>
-        <div class="stat-card orange">
-            <div class="stat-icon"><i class="fas fa-briefcase"></i></div>
+        </a>
+        <a href="{{ route('admin.projects.index') }}" class="stat-card orange">
+            <div class="stat-top"><div class="stat-icon"><i class="fas fa-briefcase"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
             <div class="stat-info"><span class="stat-num">{{ $stats['projects'] }}</span><span class="stat-label">Projects</span></div>
-            <a href="{{ route('admin.projects.index') }}" class="stat-link">Manage <i class="fas fa-arrow-right"></i></a>
-        </div>
-        <div class="stat-card green">
-            <div class="stat-icon"><i class="fas fa-blog"></i></div>
+        </a>
+        <a href="{{ route('admin.blogs.index') }}" class="stat-card green">
+            <div class="stat-top"><div class="stat-icon"><i class="fas fa-blog"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
             <div class="stat-info"><span class="stat-num">{{ $stats['blogs'] }}</span><span class="stat-label">Blog Posts</span></div>
-            <a href="{{ route('admin.blogs.index') }}" class="stat-link">Manage <i class="fas fa-arrow-right"></i></a>
-        </div>
-        <div class="stat-card red">
-            <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+        </a>
+        <a href="{{ route('admin.contacts.index') }}" class="stat-card red">
+            <div class="stat-top"><div class="stat-icon"><i class="fas fa-envelope"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
             <div class="stat-info">
                 <span class="stat-num">{{ $stats['contacts'] }}</span>
                 <span class="stat-label">Enquiries
                     @if($stats['unread'] > 0)<span class="badge-unread">{{ $stats['unread'] }} new</span>@endif
                 </span>
             </div>
-            <a href="{{ route('admin.contacts.index') }}" class="stat-link">View <i class="fas fa-arrow-right"></i></a>
-        </div>
-        <div class="stat-card purple">
-            <div class="stat-icon"><i class="fas fa-star"></i></div>
+        </a>
+        <a href="{{ route('admin.testimonials.index') }}" class="stat-card purple">
+            <div class="stat-top"><div class="stat-icon"><i class="fas fa-star"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
             <div class="stat-info"><span class="stat-num">{{ $stats['testimonials'] }}</span><span class="stat-label">Testimonials</span></div>
-            <a href="{{ route('admin.testimonials.index') }}" class="stat-link">Manage <i class="fas fa-arrow-right"></i></a>
-        </div>
-        <div class="stat-card teal">
-            <div class="stat-icon"><i class="fas fa-paper-plane"></i></div>
+        </a>
+        <a href="{{ route('admin.contacts.index') }}" class="stat-card teal">
+            <div class="stat-top"><div class="stat-icon"><i class="fas fa-paper-plane"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
             <div class="stat-info"><span class="stat-num">{{ $stats['newsletters'] }}</span><span class="stat-label">Subscribers</span></div>
-        </div>
+        </a>
     </div>
 
     <!-- CRM snapshot -->
@@ -48,19 +43,18 @@
             <a href="{{ route('admin.contacts.index') }}" class="view-all-link">Open CRM</a>
         </div>
         <div class="stats-row">
-            <div class="stat-card blue">
-                <div class="stat-icon"><i class="fas fa-user-plus"></i></div>
+            <a href="{{ route('admin.contacts.index') }}" class="stat-card blue">
+                <div class="stat-top"><div class="stat-icon"><i class="fas fa-user-plus"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
                 <div class="stat-info"><span class="stat-num">{{ $stats['leads_week'] }}</span><span class="stat-label">New leads (7 days)</span></div>
-            </div>
-            <div class="stat-card green">
-                <div class="stat-icon"><i class="fas fa-handshake"></i></div>
+            </a>
+            <a href="{{ route('admin.customers') }}" class="stat-card green">
+                <div class="stat-top"><div class="stat-icon"><i class="fas fa-handshake"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
                 <div class="stat-info"><span class="stat-num">{{ $stats['customers'] }}</span><span class="stat-label">Customers (won)</span></div>
-                <a href="{{ route('admin.customers') }}" class="stat-link">View <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div class="stat-card red">
-                <div class="stat-icon"><i class="fas fa-bell"></i></div>
+            </a>
+            <a href="{{ route('admin.contacts.index') }}" class="stat-card red">
+                <div class="stat-top"><div class="stat-icon"><i class="fas fa-bell"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
                 <div class="stat-info"><span class="stat-num">{{ $stats['due'] }}</span><span class="stat-label">Follow-ups due</span></div>
-            </div>
+            </a>
         </div>
         <div class="pipeline-bar">
             @foreach($stats['pipeline'] as $stage)
@@ -79,27 +73,26 @@
             <a href="{{ route('admin.inbox.index') }}" class="view-all-link">Open Inbox</a>
         </div>
         <div class="stats-row">
-            <div class="stat-card blue">
-                <div class="stat-icon"><i class="fas fa-comments"></i></div>
+            <a href="{{ route('admin.inbox.index') }}" class="stat-card blue">
+                <div class="stat-top"><div class="stat-icon"><i class="fas fa-comments"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
                 <div class="stat-info"><span class="stat-num">{{ $stats['chats'] }}</span><span class="stat-label">Total conversations</span></div>
-                <a href="{{ route('admin.inbox.index') }}" class="stat-link">View <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div class="stat-card orange">
-                <div class="stat-icon"><i class="fas fa-inbox"></i></div>
+            </a>
+            <a href="{{ route('admin.inbox.index') }}" class="stat-card orange">
+                <div class="stat-top"><div class="stat-icon"><i class="fas fa-inbox"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
                 <div class="stat-info"><span class="stat-num">{{ $stats['chats_open'] }}</span><span class="stat-label">Open chats</span></div>
-            </div>
-            <div class="stat-card purple">
-                <div class="stat-icon"><i class="fas fa-headset"></i></div>
+            </a>
+            <a href="{{ route('admin.inbox.index') }}" class="stat-card purple">
+                <div class="stat-top"><div class="stat-icon"><i class="fas fa-headset"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
                 <div class="stat-info"><span class="stat-num">{{ $stats['chats_human'] }}</span><span class="stat-label">Human takeover</span></div>
-            </div>
-            <div class="stat-card green">
-                <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+            </a>
+            <a href="{{ route('admin.contacts.index') }}" class="stat-card green">
+                <div class="stat-top"><div class="stat-icon"><i class="fas fa-user-check"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
                 <div class="stat-info"><span class="stat-num">{{ $stats['chats_leads'] }}</span><span class="stat-label">Chats → leads</span></div>
-            </div>
-            <div class="stat-card teal">
-                <div class="stat-icon"><i class="fas fa-paper-plane"></i></div>
+            </a>
+            <a href="{{ route('admin.inbox.index') }}" class="stat-card teal">
+                <div class="stat-top"><div class="stat-icon"><i class="fas fa-paper-plane"></i></div><span class="stat-go"><i class="fas fa-arrow-right"></i></span></div>
                 <div class="stat-info"><span class="stat-num">{{ $stats['chat_msgs_week'] }}</span><span class="stat-label">Messages (7 days)</span></div>
-            </div>
+            </a>
         </div>
     </div>
 

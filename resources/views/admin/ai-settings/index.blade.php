@@ -25,10 +25,32 @@
 .ai-test-result.load { background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; }
 .ai-test-result i { margin-top:2px; }
 .ai-config .lead-badge { font-size:.68rem; padding:2px 8px; border-radius:20px; vertical-align:middle; }
+/* Gradient hero header */
+.ai-hero { position:relative; overflow:hidden; border-radius:18px; padding:22px 24px; margin-bottom:22px; background:linear-gradient(120deg,#0a2540,#0a7ce0 60%,#13b0ff); color:#fff; box-shadow:0 14px 34px rgba(10,124,224,.28); display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.ai-hero::after { content:''; position:absolute; right:-40px; top:-40px; width:180px; height:180px; border-radius:50%; background:rgba(255,255,255,.12); }
+.ai-hero-ic { width:56px; height:56px; border-radius:16px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:1.6rem; flex-shrink:0; backdrop-filter:blur(4px); }
+.ai-hero-txt h2 { margin:0; font-size:1.35rem; font-weight:800; color:#fff; }
+.ai-hero-txt p { margin:3px 0 0; font-size:.86rem; color:rgba(255,255,255,.85); }
+.ai-hero-right { margin-left:auto; display:flex; align-items:center; gap:12px; position:relative; z-index:1; }
+.ai-hero-pill { background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3); color:#fff; padding:7px 14px; border-radius:30px; font-size:.8rem; font-weight:700; display:inline-flex; align-items:center; gap:7px; }
+.ai-hero-pill .dot { width:9px; height:9px; border-radius:50%; background:#f87171; box-shadow:0 0 0 4px rgba(248,113,113,.3); }
+.ai-hero-pill.on .dot { background:#4ade80; box-shadow:0 0 0 4px rgba(74,222,128,.35); }
+.ai-hero .btn { background:#fff; color:#0a7ce0; border:none; }
+.ai-hero .btn:hover { background:#eaf4ff; }
+/* Provider connection logo */
+.ai-provider-ic.dyn { transition:.2s; font-size:1.25rem; }
+.ai-provider-row { background:linear-gradient(135deg,#f8fbff,#eff6ff); }
 </style>
-<div class="page-header-row">
-    <h2><i class="fas fa-robot" style="color:#0a7ce0"></i> AI Configuration</h2>
-    <a href="{{ route('admin.inbox.index') }}" class="btn btn-secondary"><i class="fas fa-inbox"></i> Live Inbox</a>
+<div class="ai-hero">
+    <span class="ai-hero-ic"><i class="fas fa-robot"></i></span>
+    <div class="ai-hero-txt">
+        <h2>AI Configuration</h2>
+        <p>Chatbot ka provider, model, persona aur safety limits — sab ek jagah.</p>
+    </div>
+    <div class="ai-hero-right">
+        <span class="ai-hero-pill {{ $settings->is_enabled ? 'on' : '' }}"><span class="dot"></span> {{ $settings->is_enabled ? 'Chatbot live' : 'Chatbot off' }}</span>
+        <a href="{{ route('admin.inbox.index') }}" class="btn"><i class="fas fa-inbox"></i> Live Inbox</a>
+    </div>
 </div>
 
 <div class="crm-detail-grid ai-config">
@@ -38,12 +60,11 @@
             <form action="{{ route('admin.ai-settings.update') }}" method="POST">
                 @csrf
 
-                <div class="form-check-group" style="margin-bottom:16px">
-                    <label class="form-check-label">
-                        <input type="checkbox" name="is_enabled" value="1" {{ $settings->is_enabled ? 'checked' : '' }}>
-                        <strong>Chatbot enabled</strong> — when off, visitors see the fallback message
-                    </label>
-                </div>
+                <label class="ai-switch" style="margin-bottom:18px">
+                    <input type="checkbox" name="is_enabled" value="1" {{ $settings->is_enabled ? 'checked' : '' }}>
+                    <span class="ai-switch-track"></span>
+                    <span class="ai-switch-text"><b>Chatbot enabled</b><small>Off hone par visitors ko fallback message dikhta hai.</small></span>
+                </label>
 
                 <div class="form-row-2">
                     <div class="form-group">
@@ -194,7 +215,7 @@
         <div class="admin-form-card ai-test-card">
             <h3 class="section-heading"><i class="fas fa-plug-circle-check"></i> Provider connection</h3>
             <div class="ai-provider-row">
-                <span class="ai-provider-ic"><i class="fas fa-microchip"></i></span>
+                <span class="ai-provider-ic dyn" id="aiProvIc"><i class="fas fa-microchip"></i></span>
                 <div class="ai-provider-meta">
                     <b id="aiProvName">{{ $providers[$settings->provider ?? 'anthropic']['label'] ?? '—' }}</b>
                     <small>{{ $keyIsSet ? 'API key saved' : 'No API key saved yet' }}</small>
@@ -221,18 +242,35 @@
 @section('scripts')
 <script>
 (function(){
-    // Provider dropdown → update model placeholder + where-to-get-key hint
+    // Provider dropdown → update model placeholder + where-to-get-key hint + logo
     var providerSel = document.getElementById('aiProvider');
     var modelInput = document.getElementById('aiModel');
     var keyHint = document.getElementById('aiKeyHint');
     var provName = document.getElementById('aiProvName');
+    var provIc = document.getElementById('aiProvIc');
+    var BRAND = {
+        anthropic: { icon:'fas fa-atom',                grad:'linear-gradient(135deg,#D97757,#E89B80)' },
+        gemini:    { icon:'fas fa-wand-magic-sparkles', grad:'linear-gradient(135deg,#4285F4,#9B72F7)' },
+        openai:    { icon:'fas fa-brain',               grad:'linear-gradient(135deg,#10A37F,#1BD4A0)' },
+        deepseek:  { icon:'fas fa-water',               grad:'linear-gradient(135deg,#4D6BFE,#7D95FF)' },
+        grok:      { icon:'fab fa-x-twitter',           grad:'linear-gradient(135deg,#1f2937,#4b5563)' },
+        mistral:   { icon:'fas fa-wind',                grad:'linear-gradient(135deg,#FA520F,#FF8A4C)' }
+    };
+    function paintLogo(key){
+        if (!provIc) return;
+        var b = BRAND[key] || { icon:'fas fa-microchip', grad:'linear-gradient(145deg,#0a7ce0,#13b0ff)' };
+        provIc.style.background = b.grad;
+        provIc.innerHTML = '<i class="' + b.icon + '"></i>';
+    }
     if (providerSel) {
         providerSel.addEventListener('change', function(){
             var opt = providerSel.options[providerSel.selectedIndex];
             if (modelInput) modelInput.placeholder = opt.getAttribute('data-model') || '';
             if (keyHint) keyHint.textContent = opt.getAttribute('data-hint') || '';
             if (provName) provName.textContent = opt.getAttribute('data-label') || '';
+            paintLogo(providerSel.value);
         });
+        paintLogo(providerSel.value); // initial
     }
 })();
 (function(){

@@ -620,3 +620,84 @@ select.form-control { cursor: pointer; }
 .report-bar-fill{width:70%;max-width:28px;background:linear-gradient(180deg,var(--accent),var(--primary));border-radius:4px 4px 0 0;min-height:2px;transition:.2s}
 .report-bar:hover .report-bar-fill{filter:brightness(1.1)}
 .report-bar-label{font-size:.62rem;color:var(--text-muted);margin-top:5px;white-space:nowrap}
+
+/* ============================================================
+   DASHBOARD — clickable stat cards (whole card is a link)
+   ============================================================ */
+a.stat-card { text-decoration: none; color: inherit; display: block; }
+.stat-card { display: flex; flex-direction: column; }
+.stat-card .stat-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.stat-card .stat-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; margin-bottom: 14px; color: #fff;
+}
+.stat-card.blue   .stat-icon { background: linear-gradient(135deg,#0A7CE0,#36A7FF); }
+.stat-card.orange .stat-icon { background: linear-gradient(135deg,#F59E0B,#15C6FF); }
+.stat-card.green  .stat-icon { background: linear-gradient(135deg,#16A34A,#4ADE80); }
+.stat-card.red    .stat-icon { background: linear-gradient(135deg,#EF4444,#FB7185); }
+.stat-card.purple .stat-icon { background: linear-gradient(135deg,#7C3AED,#A78BFA); }
+.stat-card.teal   .stat-icon { background: linear-gradient(135deg,#0D9488,#2DD4BF); }
+.stat-card .stat-go {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--light-bg); color: var(--text-muted);
+  font-size: .72rem; opacity: 0; transform: translateX(-4px); transition: all .2s;
+}
+a.stat-card:hover { border-color: var(--primary); box-shadow: 0 10px 28px rgba(19,145,219,.16); }
+a.stat-card:hover .stat-go { opacity: 1; transform: translateX(0); background: var(--primary); color: #fff; }
+.stat-card .stat-link { margin-top: auto; padding-top: 10px; }
+
+/* ============================================================
+   API CREDENTIALS — provider cards with logos
+   ============================================================ */
+.cred-intro { background: linear-gradient(135deg,#eff6ff,#f6fbff); border: 1px solid #dbeafe; border-radius: 14px; padding: 16px 18px; margin-bottom: 22px; }
+.cred-intro p { margin: 0 0 6px; color: #475569; font-size: .88rem; line-height: 1.6; }
+.cred-intro p:last-child { margin-bottom: 0; font-size: .82rem; }
+.cred-intro code { background: #e0edff; padding: 1px 6px; border-radius: 5px; font-size: .82em; }
+
+.cred-group-title { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; margin: 26px 0 14px; display: flex; align-items: center; gap: 10px; }
+.cred-group-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.cred-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.cred-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: 16px;
+  padding: 18px; transition: all .2s; position: relative;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.cred-card:hover { border-color: #c7dcff; box-shadow: 0 10px 28px rgba(16,42,80,.08); }
+.cred-card.is-saved { border-color: #bbf7d0; }
+.cred-card.is-saved::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 16px 0 0 16px; background: linear-gradient(180deg,#22c55e,#4ade80); }
+.cred-card-head { display: flex; align-items: center; gap: 12px; }
+.cred-logo {
+  width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.35rem; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+.cred-card-head .cred-name { font-size: .95rem; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cred-card-head .cred-sub { font-size: .76rem; color: var(--text-muted); margin-top: 2px; }
+.cred-card-head .cred-sub a { color: var(--primary); }
+.cred-field { display: flex; flex-direction: column; gap: 6px; }
+.cred-field + .cred-field { border-top: 1px dashed var(--border); padding-top: 12px; }
+.cred-field-label { font-size: .8rem; font-weight: 600; color: #475569; }
+.cred-toggles { display: flex; align-items: center; gap: 14px; margin-top: 2px; flex-wrap: wrap; }
+.cred-toggle { font-weight: 500; font-size: .76rem; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.cred-toggle.active { color: #1E5EFF; }
+.cred-toggle.clear { color: #B4342A; }
+.cred-badge-saved { background: #dcfce7; color: #15803d; padding: 2px 9px; border-radius: 20px; font-size: .62rem; font-weight: 800; letter-spacing: .04em; }
+.cred-badge-off { background: #fee2e2; color: #b91c1c; padding: 2px 9px; border-radius: 20px; font-size: .62rem; font-weight: 800; letter-spacing: .04em; }
+.cred-save-bar { position: sticky; bottom: 0; margin-top: 24px; padding: 16px 0 4px; background: linear-gradient(180deg,rgba(240,244,255,0),#F0F4FF 55%); display: flex; justify-content: flex-end; }
+
+@media (max-width: 600px){ .cred-grid { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   AI CONFIG — toggle switch + provider logo polish
+   ============================================================ */
+.ai-switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; }
+.ai-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.ai-switch .ai-switch-track { width: 46px; height: 26px; border-radius: 20px; background: #cbd5e1; position: relative; transition: .2s; flex-shrink: 0; }
+.ai-switch .ai-switch-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.25); transition: .2s; }
+.ai-switch input:checked + .ai-switch-track { background: linear-gradient(135deg,#16a34a,#22c55e); }
+.ai-switch input:checked + .ai-switch-track::after { transform: translateX(20px); }
+.ai-switch-text b { color: var(--text-dark); }
+.ai-switch-text small { display: block; color: var(--text-muted); font-size: .78rem; }
