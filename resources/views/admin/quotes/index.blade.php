@@ -37,5 +37,5 @@
         </tbody>
     </table>
 </div>
-<div class="pagination-wrapper">{{ $quotes->links() }}</div>
+<div class="pagination-wrapper">{{ $quotes->links('admin.partials.pagination') }}</div>
 @endsection

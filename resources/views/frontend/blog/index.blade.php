@@ -52,7 +52,7 @@
             </div>
             @endforelse
         </div>
-        <div class="pagination-wrapper">{{ $blogs->links() }}</div>
+        <div class="pagination-wrapper">{{ $blogs->links('frontend.partials.pagination') }}</div>
     </div>
 </section>
 @endsection

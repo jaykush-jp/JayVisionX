@@ -88,7 +88,7 @@
         </tbody>
     </table>
 </div>
-<div class="pagination-wrapper">{{ $leads->links() }}</div>
+<div class="pagination-wrapper">{{ $leads->links('admin.partials.pagination') }}</div>
 
 <!-- Add Lead modal -->
 <div class="crm-modal" id="addLeadModal">

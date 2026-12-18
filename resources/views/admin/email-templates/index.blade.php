@@ -29,5 +29,5 @@
         </tbody>
     </table>
 </div>
-<div class="pagination-wrapper">{{ $templates->links() }}</div>
+<div class="pagination-wrapper">{{ $templates->links('admin.partials.pagination') }}</div>
 @endsection

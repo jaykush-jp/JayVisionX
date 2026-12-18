@@ -38,5 +38,5 @@
         </tbody>
     </table>
 </div>
-<div class="pagination-wrapper">{{ $logs->links() }}</div>
+<div class="pagination-wrapper">{{ $logs->links('admin.partials.pagination') }}</div>
 @endsection

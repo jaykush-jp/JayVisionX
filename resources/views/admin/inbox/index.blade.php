@@ -52,5 +52,5 @@
         </tbody>
     </table>
 </div>
-<div class="pagination-wrapper">{{ $sessions->links() }}</div>
+<div class="pagination-wrapper">{{ $sessions->links('admin.partials.pagination') }}</div>
 @endsection

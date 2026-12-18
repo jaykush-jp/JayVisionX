@@ -75,7 +75,7 @@
             @endforelse
         </div>
         <div class="pagination-wrapper">
-            {{ $projects->links() }}
+            {{ $projects->links('frontend.partials.pagination') }}
         </div>
     </div>
 </section>
