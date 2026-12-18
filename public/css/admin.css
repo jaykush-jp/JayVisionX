@@ -188,12 +188,7 @@ img { max-width: 100%; }
 .stat-card.purple::before { background: #8B5CF6; }
 .stat-card.teal::before   { background: #14B8A6; }
 .stat-icon { font-size: 1.5rem; margin-bottom: 10px; }
-.stat-card.blue   .stat-icon { color: #0A7CE0; }
-.stat-card.orange .stat-icon { color: #15C6FF; }
-.stat-card.green  .stat-icon { color: #22C55E; }
-.stat-card.red    .stat-icon { color: #EF4444; }
-.stat-card.purple .stat-icon { color: #8B5CF6; }
-.stat-card.teal   .stat-icon { color: #14B8A6; }
+/* Icon colour comes from the gradient-tile rules below (white glyph on gradient). */
 .stat-num { display: block; font-size: 1.8rem; font-weight: 800; color: var(--text-dark); line-height: 1; }
 .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 6px; }
 .stat-link { display: block; font-size: 0.75rem; color: var(--primary); margin-top: 12px; font-weight: 600; }
